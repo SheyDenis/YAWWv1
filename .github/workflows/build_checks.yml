@@ -32,9 +32,12 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - name: Install Dependencies and SDK
         run: scripts/install-sdk.sh
+      # Before the checks: clang-tidy needs the generated headers.
+      - name: Build
+        run: uv run poe build
       - name: Run Python Checks
         run: uv run poe check-python
       - name: Run Checks
         run: uv run pre-commit run --all-files --show-diff-on-failure
-      - name: Build
-        run: uv run poe build
+      - name: Run Unit Tests
+        run: uv run poe test

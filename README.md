@@ -1,39 +1,136 @@
-# Yet Another Weather Watchface V2
-YAWWv2 Pebble watchface: time, date, a two week calendar, battery and Bluetooth status, and the local weather. Runs on the
+# Yet Another Weather Watchface (YAWW)
+YAWW Pebble watchface: time, date, a two week calendar, battery and Bluetooth status, and the local weather. Runs on the
 rectangular watches (aplite, basalt, diorite, emery, flint).
 
-[Original version in the Pebble Appstore](https://apps.repebble.com/yawwc_56250097851cda8fa100005e)
+The [old app in the Pebble Appstore](https://apps.repebble.com/yawwc_56250097851cda8fa100005e) is the version from before the
+Pebble shutdown. I lost access to its developer account. Its code is at
+[`a3aaee6`](https://github.com/SheyDenis/YAWW/tree/a3aaee6dcea24055e2a88f683d2c1c6dfe3dad33), the last commit before the changes.
+
+This repo will be refactored again once a Pebble SDK with CMake support is released. See the
+[docs](https://github.com/coredevices/PebbleOS/blob/main/docs/sdk/app_build.md), the
+[SDK commit](https://github.com/coredevices/PebbleOS/commit/f007619de9208dc564397ef912908c1fc19bdec4), and the pebble-tool
+[commit](https://github.com/coredevices/pebble-tool/commit/5839660d6e607157d810c08e8c9e8603b5cd3d47) and
+[5.2.0 release](https://github.com/coredevices/pebble-tool/releases/tag/v5.2.0).
 
 ## Known issues
 
-- No weather: `src/pkjs/index.js` has a placeholder OpenWeatherMap key (`YOURKEYHERE`), also in the released builds, so the phone logs
-  `TypeError`s. To get weather, replace it locally before building, and don't commit the key.
+- No weather: `src/c/constants.h` has a placeholder OpenWeatherMap key (`YOURKEYHERE`), also in the released builds, so the phone logs
+  `HTTP status 401`. To get weather, replace it locally before building, and don't commit the key.
 - The layout is fixed at 144x168, so on emery (200x228) it only fills the top left corner.
 - The aplite screenshot can show the wrong date.
 
+## LLM skills
+
+[Claude Code](https://claude.com/claude-code) skills in `.claude/skills/`:
+
+- `open-pr`: bumps the version, runs the checks and opens a pull request.
+- `pebble-sdk-updates`: summarizes newer Pebble SDK and pebble-tool releases, and whether CMake support is out.
+
+Coding rules for C are in `.claude/rules/languages/c/`.
+
 ## Development
 
-Requirements: [uv](https://docs.astral.sh/uv/) and Node.js. The emulator also needs SDL2, GLib, pixman, zlib and sndio, see the
+Requirements: [uv](https://docs.astral.sh/uv/) and Node.js. The C unit tests also need a host C compiler. The emulator also needs SDL2, GLib, pixman, zlib and sndio, see the
 [Pebble SDK docs](https://developer.repebble.com/sdk/).
 
 ```bash
 scripts/install-sdk.sh       # pebble-tool into .venv/, the Pebble SDK into .pebble/
-uv run poe build             # build/YAWWv1.pbw
+uv run poe build             # build/YAWW.pbw, named after the checkout directory
 uv run poe run [platform]    # emulator: aplite, basalt (default), diorite, emery, flint
 uv run poe screenshots       # screenshots/, one per platform
 ```
 
 Use `scripts/pebble.sh` instead of `pebble`, so the SDK in the repo is used.
 
+### Logging
+
+`src/c/logging.h` has `LOG_ERROR()`, `LOG_WARNING()`, `LOG_INFO()`, `LOG_DEBUG()` and `LOG_DEBUG_VERBOSE()`, filtered by
+the level of `g_logger`, which starts at `DEFAULT_LOG_LEVEL` (debug, in `src/c/constants.h`) and is changed with
+`g_logger.set_log_level()`. `init_logger()` turns logging off if the `DISABLE_LOGGING` environment variable is true. Use the
+macros instead of `APP_LOG()`. Read the output with `scripts/pebble.sh logs`.
+
+The phone code logs with `src/pkjs/log.js`: `log.error()`, `log.warn()`, `log.info()`, `log.debug()` and `log.verbose()`,
+with the same level names as the watch. It starts at debug and follows the watch's level from its first request. Use it instead of
+`console.log()`, and never pass it API keys, request URLs, response bodies or the location.
+
+### Units
+
+`src/c/units.h` has the temperature and wind units, each with a name for the logs (`*_to_string()`) and a short label for the
+watchface (`*_to_display()`). The defaults, Celsius and meters per second, are in `src/c/constants.h`.
+
+### Settings
+
+`src/c/settings.h` holds the settings in the `g_settings` singleton: the OpenWeatherMap API key, the units, the calendar's
+first day, the vibrations and the weather update interval. Their defaults are in `src/c/constants.h`, and they are not saved on
+the watch. `dump_settings_to_string()` formats them for the logs, with the key masked; the watchface logs it at startup at
+debug level. The calendar always starts on Sunday: choosing Monday only logs a warning for now.
+
+With each weather request the watch sends the phone the API key, the units and its log level. The phone converts the
+weather to those units, and both sides log their messages at debug level, with the key masked. The key is the
+`DEFAULT_OPEN_WEATHER_MAP_API_KEY` of `src/c/constants.h`.
+
+### Environment variables
+
+`src/c/utils/env-vars.h` reads them with a default: `has_env_var()`, `get_env_var_bool()` and `get_env_var_str()`. The names are
+its `ENV_VAR_*` macros. The watch has no environment to set, so there the defaults always apply.
+
+### Unused variables
+
+Mark them with `MAYBE_UNUSED(name);` from `src/c/utils/attributes.h`, not with a bare `(void)` cast.
+
+### C unit tests
+
+They need the dependencies of `conanfile.txt`, which `scripts/conan-install.sh` installs. `scripts/unittests.sh` runs it, then
+builds and runs the tests:
+
+```bash
+uv run scripts/unittests.sh
+```
+
+The same, step by step (`conan-install.sh` is only needed the first time, after `conanfile.txt` changes and after a clean):
+
+```bash
+uv run scripts/conan-install.sh
+uv run cmake --preset unittests
+uv run cmake --build --preset unittests
+uv run ctest --preset unittests
+```
+
+### CLion
+
+CMake is only there for code insight and the C unit tests, waf still builds the watchface. Install the SDK and run `uv run poe build` once, for the
+generated headers. Then open the directory in CLion and enable one of the platform profiles from `CMakePresets.json` (Settings,
+Build, Execution, Deployment, CMake).
+
+The defines of each platform are copied from waf into `cmake/pebble-definitions.cmake`: update them with the SDK.
+
+`cmake/cmake-utils.cmake` and `cmake/compiler-utils.cmake` are adapted for C from
+[cpp-utils](https://github.com/SheyDenis/cpp-utils). Their warnings are stricter than waf's, so CLion reports more than `poe build`.
+
 ### Checks
 
 ```bash
 uv run poe check     # all the pre-commit hooks on all files; fixes files in place where it can
 uv run poe check-python    # ruff, mypy and xenon, without changing anything
+uv run poe test      # JS and C unit tests
 uv run poe format    # formatters only
 ```
 
+clang-tidy (`.clang-tidy`, run by `scripts/clang-tidy.sh`) checks the C sources for each platform and fails on any finding. It
+needs the headers generated by `uv run poe build`, so build once before `uv run poe check`.
+
 ruff (`ruff.toml`) and xenon cover the Python files, including `wscript`. mypy checks `scripts/`.
+
+The tests in `test/js/` cover `src/pkjs/` with Node's built-in test runner. The Pebble, XHR and geolocation APIs are mocked, so
+they need no SDK, emulator or network.
+
+The [cmocka](https://cmocka.org/) tests in `unittests/` cover the C sources that don't depend on the watch, currently the
+logger, the environment variables, the units and the settings. `scripts/unittests.sh` (part of `poe test`) gets the
+dependencies of `conanfile.txt` with [Conan](https://conan.io/)
+(`scripts/conan-install.sh`), then builds and runs the tests on
+the host, with `unittests/fakes/pebble.h` in place of the SDK's header. They use the `unittests` preset, which turns on
+`BUILD_TESTING`; CLion can use it too, after the script ran once. Everything goes into `build/`, including Conan's home
+(`build/conan2`), so `scripts/pebble.sh clean` removes it too. The first run, and the first after a clean, need the network.
 
 The version lives in `package.json`, and pull requests fail if the other places don't match it:
 
@@ -43,7 +140,7 @@ python3 scripts/get_project_version.py --sync    # copy it to pyproject.toml and
 python3 scripts/get_project_version.py --check   # check that they match
 ```
 
-Pull requests to `master` run the checks and a build. Merging releases that version on GitHub, with the `.pbw` and a screenshot per platform.
+Pull requests to `master` run the checks, the tests and a build. Merging releases that version on GitHub, with the `.pbw` and a screenshot per platform.
 
 ### Testing the workflows in Docker
 
@@ -61,7 +158,7 @@ act push -W .github/workflows/release.yml                 # release job, without
 
 ```bash
 container="$(docker ps -a --filter name=act-Release --format '{{.Names}}')"
-docker cp "$container:$PWD/screenshots" /tmp/yawwv1-screenshots
+docker cp "$container:$PWD/screenshots" /tmp/yaww-screenshots
 docker rm -f "$container"
 ```
 

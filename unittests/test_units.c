@@ -1,0 +1,55 @@
+/**
+ * @file test_units.c
+ * @author SheyDenis
+ * @brief Tests of units.h and units.c.
+ * @date 12026-12-26
+ *
+ */
+
+#include "constants.h"
+#include "units.h"
+#include "utils/attributes.h"
+
+#include <cmocka.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <stddef.h>
+
+static void test_defaults(void** state) {
+  MAYBE_UNUSED(state);
+  assert_int_equal(DEFAULT_TEMPERATURE_UNIT, TEMPERATURE_UNIT_CELSIUS);
+  assert_int_equal(DEFAULT_WIND_UNIT, WIND_UNIT_METERS_PER_SECOND);
+}
+
+static void test_temperature_unit(void** state) {
+  MAYBE_UNUSED(state);
+  assert_string_equal(temperature_unit_to_string(TEMPERATURE_UNIT_CELSIUS), "C");
+  assert_string_equal(temperature_unit_to_string(TEMPERATURE_UNIT_FAHRENHEIT), "F");
+  assert_string_equal(temperature_unit_to_string((enum TemperatureUnit)42), "C");
+  assert_string_equal(temperature_unit_to_display(TEMPERATURE_UNIT_CELSIUS), "°");
+  assert_string_equal(temperature_unit_to_display(TEMPERATURE_UNIT_FAHRENHEIT), "°");
+  assert_string_equal(temperature_unit_to_display((enum TemperatureUnit)42), "°");
+}
+
+static void test_wind_unit(void** state) {
+  MAYBE_UNUSED(state);
+  assert_string_equal(wind_unit_to_string(WIND_UNIT_METERS_PER_SECOND), "METERS_PER_SECOND");
+  assert_string_equal(wind_unit_to_string(WIND_UNIT_KILOMETERS_PER_HOUR), "KILOMETERS_PER_HOUR");
+  assert_string_equal(wind_unit_to_string(WIND_UNIT_FEET_PER_SECOND), "FEET_PER_SECOND");
+  assert_string_equal(wind_unit_to_string(WIND_UNIT_MILES_PER_HOUR), "MILES_PER_HOUR");
+  assert_string_equal(wind_unit_to_string((enum WindUnit)42), "METERS_PER_SECOND");
+  assert_string_equal(wind_unit_to_display(WIND_UNIT_METERS_PER_SECOND), "m/s");
+  assert_string_equal(wind_unit_to_display(WIND_UNIT_KILOMETERS_PER_HOUR), "km/h");
+  assert_string_equal(wind_unit_to_display(WIND_UNIT_FEET_PER_SECOND), "ft/s");
+  assert_string_equal(wind_unit_to_display(WIND_UNIT_MILES_PER_HOUR), "mph");
+  assert_string_equal(wind_unit_to_display((enum WindUnit)42), "m/s");
+}
+
+int main(void) {
+  struct CMUnitTest const tests[] = {
+      cmocka_unit_test(test_defaults),
+      cmocka_unit_test(test_temperature_unit),
+      cmocka_unit_test(test_wind_unit),
+  };
+  return cmocka_run_group_tests(tests, NULL, NULL);
+}

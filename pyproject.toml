@@ -1,7 +1,7 @@
 [project]
-name = "yawwv2"
+name = "yaww"
 # Copied from package.json by `scripts/get_project_version.py --sync`, don't edit it here.
-version = "1.5.0"
+version = "2.0.0"
 # The Pebble SDK tools don't support Python 3.14 yet.
 requires-python = ">=3.13,<3.14"
 dependencies = [
@@ -11,6 +11,9 @@ dependencies = [
 [dependency-groups]
 dev = [
     "clang-format>=23.1.5",
+    "clang-tidy>=23.1.8",
+    "cmake>=4.5.1",
+    "conan>=2",
     "mypy",
     "poethepoet>=0.49.0",
     "pre-commit>=4.7.0",
@@ -21,7 +24,7 @@ dev = [
 ]
 
 [tool.poe.tasks.build]
-help = "Build build/YAWWv1.pbw for all platforms"
+help = "Build the .pbw in build/ for all platforms"
 cmd = "scripts/pebble.sh build"
 
 [tool.poe.tasks.run]
@@ -32,6 +35,10 @@ args = [{ name = "platform", positional = true, default = "basalt" }]
 [tool.poe.tasks.screenshots]
 help = "Take a screenshot of the build on each platform's emulator, into screenshots/"
 cmd = "scripts/pebble.sh screenshot --all-platforms --no-open"
+
+[tool.poe.tasks.test]
+help = "Run the JS and C unit tests"
+sequence = [{ cmd = "npm test" }, { cmd = "scripts/unittests.sh" }]
 
 [tool.poe.tasks.check]
 help = "Run all the lint, format and type checks. Fixes files in place where it can"

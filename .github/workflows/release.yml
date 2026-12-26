@@ -28,12 +28,13 @@ jobs:
           sudo apt-get install -y libsdl2-2.0-0 libglib2.0-0 libpixman-1-0 zlib1g libsndio7.0
       - name: Install Dependencies and SDK
         run: scripts/install-sdk.sh
+      # Before the checks: clang-tidy needs the generated headers.
+      - name: Build
+        run: uv run poe build
       - name: Run Checks
         env:
           SKIP: no-commit-to-branch
         run: uv run pre-commit run --all-files --show-diff-on-failure
-      - name: Build
-        run: uv run poe build
       - name: Take Screenshots
         env:
           # The emulator opens a window through SDL: there is no display here.

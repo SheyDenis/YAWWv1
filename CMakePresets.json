@@ -1,0 +1,75 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "unittests",
+      "binaryDir": "${sourceDir}/build/unittests",
+      "cacheVariables": {
+        "BUILD_TESTING": "ON",
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_PREFIX_PATH": "${sourceDir}/build/conan"
+      }
+    },
+    {
+      "name": "pebble",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/cmake-build-${presetName}",
+      "toolchainFile": "${sourceDir}/cmake/pebble-toolchain.cmake"
+    },
+    {
+      "name": "aplite",
+      "inherits": "pebble",
+      "cacheVariables": {
+        "PEBBLE_PLATFORM": "aplite"
+      }
+    },
+    {
+      "name": "basalt",
+      "inherits": "pebble",
+      "cacheVariables": {
+        "PEBBLE_PLATFORM": "basalt"
+      }
+    },
+    {
+      "name": "diorite",
+      "inherits": "pebble",
+      "cacheVariables": {
+        "PEBBLE_PLATFORM": "diorite"
+      }
+    },
+    {
+      "name": "emery",
+      "inherits": "pebble",
+      "cacheVariables": {
+        "PEBBLE_PLATFORM": "emery"
+      }
+    },
+    {
+      "name": "flint",
+      "inherits": "pebble",
+      "cacheVariables": {
+        "PEBBLE_PLATFORM": "flint"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "unittests",
+      "configurePreset": "unittests"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "unittests",
+      "configurePreset": "unittests",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

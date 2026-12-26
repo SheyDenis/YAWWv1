@@ -1,0 +1,22 @@
+---
+# C only: the C++-only checks (cppcoreguidelines-*, modernize-*) are left out.
+Checks: '
+-altera-*,
+bugprone-*,
+clang-analyzer-*,
+readability-*,
+-readability-avoid-const-params-in-decls,
+'
+WarningsAsErrors: ''
+HeaderFilterRegex: ''
+CheckOptions:
+  - key: readability-function-cognitive-complexity.Threshold
+    value: 25
+  - key: readability-function-cognitive-complexity.IgnoreMacros
+    value: true
+  - key: readability-identifier-length.MinLength
+    value: 3
+  - key: readability-identifier-length.IgnoredVariableNames
+    value: '^(ex?|[ijkv])$'
+  - key: readability-identifier-length.IgnoredParameterNames
+    value: '^[kv]$'

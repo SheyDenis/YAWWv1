@@ -1,0 +1,16 @@
+---
+paths:
+  - "**/*.{c,h}"
+---
+
+# Increment and decrement
+
+When the value of an increment or decrement isn't used, prefer the prefix form: `++i`/`--i`, not `i++`/`i--`.
+
+For example, write `for (size_t i = 0; i < VALUE_COUNT; ++i)`, not `for (size_t i = 0; i < VALUE_COUNT; i++)`.
+
+# Switches over enums
+
+We build with `-Werror=switch`. A `default` label is fine when it makes sense, such as when one branch covers all the remaining values, and then not every enumerator needs its own `case`. Without a `default`, handle every enumerator, and when every case returns, follow the `switch` with `__builtin_unreachable()` instead of a default return.
+
+Reaching `__builtin_unreachable()` is undefined behaviour, so validate values from outside (persisted storage, phone messages) before they become an enum.
