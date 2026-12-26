@@ -15,3 +15,10 @@ uv run poe screenshots       # screenshots/, one per platform
 ```
 
 Use `scripts/pebble.sh` instead of `pebble`, so the SDK in the repo is used.
+
+### Checks
+
+```bash
+uv run poe check     # all the pre-commit hooks on all files; fixes files in place where it can
+uv run poe format    # formatters only
+```

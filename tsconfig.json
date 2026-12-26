@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "lib": ["es5", "dom"],
+    "types": ["pebblekitjs"]
+  },
+  "include": ["src/pkjs/**/*.js", "src/common/**/*.js"]
+}
