@@ -1,0 +1,142 @@
+/**
+ * @file test_logging.c
+ * @author SheyDenis
+ * @brief Tests of logging.h and logging.c.
+ * @date 12026-12-26
+ *
+ */
+
+#include "logging.h"
+
+#include <pebble.h>
+
+#include <cmocka.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdio.h>
+
+// A call that no test expects fails the test.
+void app_log(uint8_t log_level, char const* src_filename, int src_line_number, char const* fmt, ...) {
+  char message[64];
+  va_list args;
+  va_start(args, fmt);
+  vsnprintf(message, sizeof(message), fmt, args);
+  va_end(args);
+  check_expected_uint(log_level);
+  check_expected_ptr(src_filename);
+  check_expected_int(src_line_number);
+  check_expected_ptr(message);
+}
+
+#define EXPECT_LOG(level, line, text)                    \
+  do {                                                   \
+    expect_uint_value(app_log, log_level, level);        \
+    expect_string(app_log, src_filename, __FILE_NAME__); \
+    expect_int_value(app_log, src_line_number, line);    \
+    expect_string(app_log, message, text);               \
+  } while (0)
+
+static enum LogLevel const LEVELS[] = {
+    LOG_LEVEL_OFF,
+    LOG_LEVEL_ERROR,
+    LOG_LEVEL_WARN,
+    LOG_LEVEL_INFO,
+    LOG_LEVEL_DEBUG,
+    LOG_LEVEL_DEBUG_VERBOSE,
+};
+
+static char const* const NAMES[] = {"OFF", "ERROR", "WARN", "INFO", "DEBUG", "DEBUG_VERBOSE"};
+#define LEVEL_COUNT (sizeof(LEVELS) / sizeof(LEVELS[0]))
+
+static int reset_logger(void** state) {
+  (void)state;
+  g_logger.level = DEFAULT_LOG_LEVEL;
+  return 0;
+}
+
+static void test_default_level(void** state) {
+  (void)state;
+  assert_int_equal(g_logger.level, DEFAULT_LOG_LEVEL);
+}
+
+static void test_level_to_string(void** state) {
+  (void)state;
+  for (size_t i = 0; i < LEVEL_COUNT; i++) {
+    assert_string_equal(log_level_to_string(LEVELS[i]), NAMES[i]);
+  }
+  assert_string_equal(log_level_to_string((enum LogLevel)42), "OFF");
+}
+
+static void test_is_enabled(void** state) {
+  (void)state;
+  // Skips OFF as a message level: it is not something to log.
+  for (size_t logger_level = 0; logger_level < LEVEL_COUNT; logger_level++) {
+    struct Logger const logger = {.level = LEVELS[logger_level]};
+    for (size_t level = 1; level < LEVEL_COUNT; level++) {
+      assert_int_equal(logger_is_enabled(&logger, LEVELS[level]), level <= logger_level);
+    }
+  }
+}
+
+static void test_macros_log_at_their_level(void** state) {
+  (void)state;
+  g_logger.level = LOG_LEVEL_DEBUG_VERBOSE;
+
+  EXPECT_LOG(APP_LOG_LEVEL_ERROR, __LINE__ + 1, "e");
+  LOG_ERROR("e");
+  EXPECT_LOG(APP_LOG_LEVEL_WARNING, __LINE__ + 1, "w");
+  LOG_WARNING("w");
+  EXPECT_LOG(APP_LOG_LEVEL_INFO, __LINE__ + 1, "i");
+  LOG_INFO("i");
+  EXPECT_LOG(APP_LOG_LEVEL_DEBUG, __LINE__ + 1, "d");
+  LOG_DEBUG("d");
+  EXPECT_LOG(APP_LOG_LEVEL_DEBUG_VERBOSE, __LINE__ + 1, "v");
+  LOG_DEBUG_VERBOSE("v");
+}
+
+static void test_format_arguments(void** state) {
+  (void)state;
+  EXPECT_LOG(APP_LOG_LEVEL_ERROR, __LINE__ + 1, "failed 3 times: timeout");
+  LOG_ERROR("failed %d times: %s", 3, "timeout");
+}
+
+static void test_filtered_out(void** state) {
+  (void)state;
+  g_logger.level = LOG_LEVEL_OFF;
+  int evaluated = 0;
+
+  LOG_ERROR("%d", ++evaluated);
+  LOG_DEBUG_VERBOSE("%d", ++evaluated);
+
+  assert_int_equal(evaluated, 0);
+}
+
+// The macros must be a single statement, or the else binds to the macro's if.
+static void test_macro_in_if_else(void** state) {
+  (void)state;
+  volatile bool condition = false;
+  bool took_else = false;
+
+  // clang-format off: braces would hide what this tests.
+  if (condition)
+    LOG_ERROR("not reached");
+  else
+    took_else = true;
+  // clang-format on
+
+  assert_true(took_else);
+}
+
+int main(void) {
+  struct CMUnitTest const tests[] = {
+      cmocka_unit_test(test_default_level),  // First, before anything changes the level.
+      cmocka_unit_test_setup(test_level_to_string, reset_logger),
+      cmocka_unit_test_setup(test_is_enabled, reset_logger),
+      cmocka_unit_test_setup(test_macros_log_at_their_level, reset_logger),
+      cmocka_unit_test_setup(test_format_arguments, reset_logger),
+      cmocka_unit_test_setup(test_filtered_out, reset_logger),
+      cmocka_unit_test_setup(test_macro_in_if_else, reset_logger),
+  };
+  return cmocka_run_group_tests(tests, NULL, NULL);
+}

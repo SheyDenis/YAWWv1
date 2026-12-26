@@ -1,5 +1,14 @@
-# IDE indexing only: nothing here produces the watchface, which waf builds with `uv run poe build`.
+# IDE indexing and the C unit tests: nothing here produces the watchface, which waf builds with `uv run poe build`.
 CMAKE_MINIMUM_REQUIRED(VERSION 3.21)
+
+# The tests run on the host, so they replace the IDE target, which needs the Pebble SDK.
+OPTION(BUILD_TESTING "Build the C unit tests of unittests/ instead of the IDE target" OFF)
+IF (BUILD_TESTING)
+    PROJECT(YAWW C)
+    ENABLE_TESTING()
+    ADD_SUBDIRECTORY(unittests)
+    RETURN()
+ENDIF ()
 
 # The presets set the toolchain file and PEBBLE_PLATFORM: without them CMake would use the host compiler.
 IF (NOT CMAKE_TOOLCHAIN_FILE)

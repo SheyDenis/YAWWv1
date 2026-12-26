@@ -13,6 +13,7 @@ dev = [
     "clang-format>=23.1.5",
     "clang-tidy>=23.1.8",
     "cmake>=4.5.1",
+    "conan>=2",
     "mypy",
     "poethepoet>=0.49.0",
     "pre-commit>=4.7.0",
@@ -36,8 +37,8 @@ help = "Take a screenshot of the build on each platform's emulator, into screens
 cmd = "scripts/pebble.sh screenshot --all-platforms --no-open"
 
 [tool.poe.tasks.test]
-help = "Run the JS unit tests"
-cmd = "npm test"
+help = "Run the JS and C unit tests"
+sequence = [{ cmd = "npm test" }, { cmd = "scripts/unittests.sh" }]
 
 [tool.poe.tasks.check]
 help = "Run all the lint, format and type checks. Fixes files in place where it can"

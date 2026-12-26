@@ -7,6 +7,15 @@
   },
   "configurePresets": [
     {
+      "name": "unittests",
+      "binaryDir": "${sourceDir}/cmake-build-${presetName}",
+      "cacheVariables": {
+        "BUILD_TESTING": "ON",
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_PREFIX_PATH": "${sourceDir}/cmake-build-unittests/conan"
+      }
+    },
+    {
       "name": "pebble",
       "hidden": true,
       "binaryDir": "${sourceDir}/cmake-build-${presetName}",
@@ -45,6 +54,21 @@
       "inherits": "pebble",
       "cacheVariables": {
         "PEBBLE_PLATFORM": "flint"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "unittests",
+      "configurePreset": "unittests"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "unittests",
+      "configurePreset": "unittests",
+      "output": {
+        "outputOnFailure": true
       }
     }
   ]

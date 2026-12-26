@@ -1,3 +1,5 @@
+#include "logging.h"
+
 #include <pebble.h>
 #define DEBUG 0
 #define KEY_SUNRISE 0
@@ -588,7 +590,7 @@ void inbox_received_callback(DictionaryIterator* iterator, void* context) {
         snprintf(s_condition, sizeof(s_condition), "%s", tuple->value->cstring);
         break;
       default:
-        APP_LOG(APP_LOG_LEVEL_ERROR, "Key %d not recognized!", (int)tuple->key);
+        LOG_ERROR("Key %d not recognized!", (int)tuple->key);
         break;
     }
     tuple = dict_read_next(iterator);

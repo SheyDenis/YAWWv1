@@ -28,7 +28,7 @@ This repo will be refactored again once a Pebble SDK with CMake support is relea
 
 ## Development
 
-Requirements: [uv](https://docs.astral.sh/uv/) and Node.js. The emulator also needs SDL2, GLib, pixman, zlib and sndio, see the
+Requirements: [uv](https://docs.astral.sh/uv/) and Node.js. The C unit tests also need a host C compiler. The emulator also needs SDL2, GLib, pixman, zlib and sndio, see the
 [Pebble SDK docs](https://developer.repebble.com/sdk/).
 
 ```bash
@@ -40,9 +40,15 @@ uv run poe screenshots       # screenshots/, one per platform
 
 Use `scripts/pebble.sh` instead of `pebble`, so the SDK in the repo is used.
 
+### Logging
+
+`src/c/logging.h` has `LOG_ERROR()`, `LOG_WARNING()`, `LOG_INFO()`, `LOG_DEBUG()` and `LOG_DEBUG_VERBOSE()`, filtered by
+`g_logger.level`, which starts at `DEFAULT_LOG_LEVEL` (debug). Use them instead of `APP_LOG()`. Read the output with
+`scripts/pebble.sh logs`.
+
 ### CLion
 
-CMake is only there for code insight, waf still builds the watchface. Install the SDK and run `uv run poe build` once, for the
+CMake is only there for code insight and the C unit tests, waf still builds the watchface. Install the SDK and run `uv run poe build` once, for the
 generated headers. Then open the directory in CLion and enable one of the platform profiles from `CMakePresets.json` (Settings,
 Build, Execution, Deployment, CMake).
 
@@ -56,7 +62,7 @@ The defines of each platform are copied from waf into `cmake/pebble-definitions.
 ```bash
 uv run poe check     # all the pre-commit hooks on all files; fixes files in place where it can
 uv run poe check-python    # ruff, mypy and xenon, without changing anything
-uv run poe test      # JS unit tests
+uv run poe test      # JS and C unit tests
 uv run poe format    # formatters only
 ```
 
@@ -67,6 +73,11 @@ ruff (`ruff.toml`) and xenon cover the Python files, including `wscript`. mypy c
 
 The tests in `test/js/` cover `src/pkjs/` with Node's built-in test runner. The Pebble, XHR and geolocation APIs are mocked, so
 they need no SDK, emulator or network.
+
+The [cmocka](https://cmocka.org/) tests in `unittests/` cover the C sources that don't depend on the watch, currently the
+logger. `scripts/unittests.sh` (part of `poe test`) gets cmocka with [Conan](https://conan.io/), then builds and runs them on
+the host, with `unittests/fakes/pebble.h` in place of the SDK's header. They use the `unittests` preset, which turns on
+`BUILD_TESTING`; CLion can use it too, after the script ran once. The first run needs the network.
 
 The version lives in `package.json`, and pull requests fail if the other places don't match it:
 
