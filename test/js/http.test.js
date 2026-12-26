@@ -9,7 +9,8 @@ function send() {
   const calls = [];
   env.require("./http").get("https://example.test/", {
     success: (/** @type {string} */ text) => calls.push(["success", text]),
-    timeout: () => calls.push(["timeout"])
+    timeout: () => calls.push(["timeout"]),
+    failure: (/** @type {string} */ reason) => calls.push(["failure", reason])
   });
   return { calls, xhr: env.requests[0] };
 }
@@ -20,14 +21,25 @@ test("sends an asynchronous GET with a timeout", () => {
   assert.deepEqual(calls, []);
 });
 
-test("a response is a success with its text", () => {
+test("status 200 is a success with its text", () => {
   const { calls, xhr } = send();
   xhr.respond("body");
   assert.deepEqual(calls, [["success", "body"]]);
 });
 
-test("a timeout calls its own handler", () => {
-  const { calls, xhr } = send();
-  xhr.ontimeout();
-  assert.deepEqual(calls, [["timeout"]]);
+test("any other status is a failure", () => {
+  for (const status of [204, 401, 500]) {
+    const { calls, xhr } = send();
+    xhr.respond("body", status);
+    assert.deepEqual(calls, [["failure", `HTTP status ${status}`]]);
+  }
+});
+
+test("timeouts and network errors call their own handlers", () => {
+  const timedOut = send();
+  timedOut.xhr.ontimeout();
+  assert.deepEqual(timedOut.calls, [["timeout"]]);
+  const offline = send();
+  offline.xhr.onerror();
+  assert.deepEqual(offline.calls, [["failure", "network error"]]);
 });

@@ -17,7 +17,7 @@ test("the current weather and the forecast are requested at the location, in met
   const query = "?lat=48.8584&lon=2.2945&type=like&units=metric&APPID=YOURKEYHERE";
   assert.deepEqual(
     update().requests.map((request) => request.url),
-    [`http://api.openweathermap.org/data/2.5/weather${query}`, `http://api.openweathermap.org/data/2.5/forecast${query}`]
+    [`https://api.openweathermap.org/data/2.5/weather${query}`, `https://api.openweathermap.org/data/2.5/forecast${query}`]
   );
 });
 
@@ -62,4 +62,53 @@ test("each request that times out sends KEY_TIMEOUT 1", () => {
     env.sent.map((message) => message.dictionary),
     [{ KEY_TIMEOUT: 1 }, { KEY_TIMEOUT: 1 }]
   );
+});
+
+test("values are rounded, and missing wind, humidity and clouds become 0", () => {
+  const rounded = update();
+  rounded.current.respond(weather({ wind: { speed: 3.6 } }));
+  assert.equal(rounded.sent[0].dictionary.KEY_WIND, 4);
+  for (const overrides of [
+    { main: { temp: 1 }, wind: undefined, clouds: undefined },
+    { main: { temp: 1 }, wind: {}, clouds: {} }
+  ]) {
+    const env = update();
+    env.current.respond(weather(overrides));
+    const { KEY_WIND, KEY_HUMIDITY, KEY_CLOUDS } = env.sent[0].dictionary;
+    assert.deepEqual([KEY_WIND, KEY_HUMIDITY, KEY_CLOUDS], [0, 0, 0]);
+  }
+});
+
+test("unusable responses are logged and send nothing", () => {
+  const env = update();
+  for (const response of [
+    "<html>",
+    "null",
+    {},
+    weather({ sys: {} }),
+    weather({ sys: { sunrise: 1 } }),
+    weather({ main: {} }),
+    weather({ weather: [] }),
+    weather({ weather: [{}] })
+  ]) {
+    env.current.respond(response);
+  }
+  for (const response of [{}, { list: [] }, { list: [{ main: {} }] }, { list: [{ main: { temp_max: 1 } }] }]) {
+    env.forecast.respond(response);
+  }
+  assert.equal(env.sent.length, 0);
+  assert.equal(env.logs.filter((line) => line.startsWith("Unusable response")).length, 12);
+});
+
+test("HTTP and network errors are logged without the location or the key, and send nothing", () => {
+  const env = update();
+  for (const request of env.requests) {
+    request.respond({ message: "Invalid API key" }, 401);
+    request.onerror();
+  }
+  assert.equal(env.sent.length, 0);
+  assert.equal(env.logs.length, 4);
+  for (const secret of ["YOURKEYHERE", String(COORDS.latitude), String(COORDS.longitude)]) {
+    assert.ok(!env.logs.join("\n").includes(secret), secret);
+  }
 });
