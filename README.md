@@ -60,7 +60,8 @@ watchface (`*_to_display()`). The defaults, Celsius and meters per second, are i
 
 `src/c/settings.h` holds the settings in the `g_settings` singleton: the OpenWeatherMap API key, the units, the calendar's
 first day, the vibrations and the weather update interval. Their defaults are in `src/c/constants.h`, and they are not saved on
-the watch. `dump_settings_to_string()` formats them for the logs, with the key masked.
+the watch. `dump_settings_to_string()` formats them for the logs, with the key masked; the watchface logs it at startup at
+debug level. The calendar always starts on Sunday: choosing Monday only logs a warning for now.
 
 ### Environment variables
 

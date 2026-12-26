@@ -1,4 +1,5 @@
 #include "logging.h"
+#include "settings.h"
 #include "utils/attributes.h"
 
 #include <pebble.h>
@@ -21,7 +22,6 @@ enum {
   DAYS_PER_WEEK = 7,
   DECIMAL_BASE = 10,
   MAX_RETRIES = 10,
-  DEFAULT_UPDATE_INTERVAL = 30,
   // Text buffer sizes
   BATTERY_BUFFER_SIZE = 6,
   TIME_BUFFER_SIZE = 6,
@@ -36,6 +36,8 @@ enum {
   CALENDAR_SECOND_NEWLINE = 5,
   CALENDAR_SECOND_TENS = 6,
   CALENDAR_SECOND_ONES = 7,
+  // app_log() truncates long messages
+  LOG_CHUNK_SIZE = 80,
 };
 
 static double const FAHRENHEIT_PER_CELSIUS = 1.8;
@@ -82,13 +84,8 @@ struct WeatherData {
 static struct WeatherData s_weather = {.failed_count = 1};
 
 // "Settings"
-int VIBRATE_C = 1;                                      // Vibrate on connect
-int VIBRATE_DC = 1;                                     // Vibrate on disconnect
-int VIBRATE_ERR = 0;                                    // Vibrate on weather fetch error
-int VIBRATE_CHIME = 0;                                  // Vibrate every X minutes
-int TEMPERATURE_C = 1;                                  // Show temperature in celsius
-int WIND_S = 0;                                         // Wind speed , 0 - m/s, 1 - k/h , 2 - f/s , 4 - m/h
-int WEATHER_UPDATE_INTERVAL = DEFAULT_UPDATE_INTERVAL;  // How often to update the weather in minutes
+int TEMPERATURE_C = 1;  // Show temperature in celsius
+int WIND_S = 0;         // Wind speed , 0 - m/s, 1 - k/h , 2 - f/s , 4 - m/h
 
 void update_bt_status(bool status);  // Update bluetooth connection status
 bool check_bt_status(void);          // Checks wheter we have a connection via update_bt_status and returns the status
@@ -124,10 +121,18 @@ static void save_weather(void) {
   persist_write_string(KEY_WUPDATED_TIME_STRING, s_wupdated_time_string);
 }
 
+static void log_settings(void) {
+  char const* dump = dump_settings_to_string(&g_settings);
+  for (size_t i = 0; i < strlen(dump); i += LOG_CHUNK_SIZE) {
+    LOG_DEBUG("%.*s", LOG_CHUNK_SIZE, dump + i);
+  }
+}
+
 static void init(void) {
   // Create main Window element and assign to pointer
   init_logger();
   LOG_INFO("Watchface started");
+  log_settings();
   s_main_window = window_create();
   window_set_background_color(s_main_window, GColorBlack);
   // Set handlers to manage the elements inside the Window
@@ -164,7 +169,8 @@ static void init(void) {
 
   long temp_time = time(NULL);  // Used to check how long since last weather update
   // If weather update failed 5 times in a previous instance or if it is longer than update interval
-  if ((s_weather.failed_count != 0) || ((temp_time - s_weather.updated_time) >= (WEATHER_UPDATE_INTERVAL * SECONDS_PER_MINUTE))) {
+  if ((s_weather.failed_count != 0) ||
+      ((temp_time - s_weather.updated_time) >= (g_settings.weather_update_interval * SECONDS_PER_MINUTE))) {
     // Check if we have BT connection
     if (check_bt_status()) {
       s_weather.failed_count = 1;
@@ -204,7 +210,8 @@ void tick_handler(struct tm* tick_time, TimeUnits units_changed) {
   }
 
   // Check if needs to update weather
-  if ((WEATHER_UPDATE_INTERVAL > 0) && (((tick.tm_min % WEATHER_UPDATE_INTERVAL) == 0) || (s_weather.failed_count != 0))) {
+  if ((g_settings.weather_update_interval > 0) &&
+      (((tick.tm_min % g_settings.weather_update_interval) == 0) || (s_weather.failed_count != 0))) {
     // Check if we have a connection to update the weather
     if (check_bt_status()) {
       update_weather();
@@ -339,7 +346,7 @@ void update_bt_status(bool status) {
     text_layer_set_text_color(s_bt_status_layer, GColorWhite);
     text_layer_set_text(s_bt_status_layer, "BT");
     if (!s_connection_status) {
-      if (VIBRATE_C == 1) {
+      if (g_settings.vibrate_on_connect) {
         vibes_short_pulse();
       }
       //			s_fail_retry = 0;
@@ -353,7 +360,7 @@ void update_bt_status(bool status) {
     text_layer_set_background_color(s_bt_status_layer, GColorWhite);
     text_layer_set_text_color(s_bt_status_layer, GColorBlack);
     text_layer_set_text(s_bt_status_layer, "NO-BT");
-    if ((VIBRATE_DC == 1) && s_connection_status) {
+    if (g_settings.vibrate_on_disconnect && s_connection_status) {
       vibes_double_pulse();
     }
     s_connection_status = false;
@@ -387,7 +394,7 @@ void update_time(void) {
   }
   text_layer_set_text(s_time_layer, buffer_time);
 
-  if ((VIBRATE_CHIME > 0) && (tick->tm_min % VIBRATE_CHIME == 0)) {
+  if ((g_settings.vibrate_chime_interval > 0) && (tick->tm_min % g_settings.vibrate_chime_interval == 0)) {
     vibes_short_pulse();
   }
 }
@@ -551,6 +558,9 @@ void update_calendar(void) {
 void inbox_received_callback(DictionaryIterator* iterator, void* context) {
   MAYBE_UNUSED(context);
   LOG_INFO("Received callback.");
+  if (g_settings.first_day_of_week == FIRST_DAY_OF_WEEK_MONDAY) {
+    LOG_WARNING("Monday as the first day is not supported yet, using Sunday");
+  }
   // Read first item
   Tuple* tuple = dict_read_first(iterator);
   if (tuple->key == KEY_TIMEOUT) {
