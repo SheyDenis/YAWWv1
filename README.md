@@ -22,3 +22,5 @@ Use `scripts/pebble.sh` instead of `pebble`, so the SDK in the repo is used.
 uv run poe check     # all the pre-commit hooks on all files; fixes files in place where it can
 uv run poe format    # formatters only
 ```
+
+The version lives in `package.json`; `scripts/get_project_version.py` prints it.
