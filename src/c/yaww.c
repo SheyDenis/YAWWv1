@@ -16,20 +16,48 @@
 #define KEY_DATA 30
 #define KEY_TIMEOUT 99
 
-static Window* s_main_window;                     // Main window
-static TextLayer* s_bt_status_layer;              // BT status layer
-static TextLayer* s_battery_status_layer;         // Battery status layer
-static TextLayer* s_time_layer;                   // Time layer
-static TextLayer* s_sun_times_layer;              // Sunrise and sunset layer
-static TextLayer* s_today_date_layer;             // Date layer
-static TextLayer* s_today_date_underscore_layer;  // Underscore below the date
-static TextLayer* s_wupdated_layer;               // When was the weather last updated
-static TextLayer* s_temperature_layer;            // Weather layer
-static TextLayer* s_high_low_layer;               // High-low temperature layer
-static TextLayer* s_whc_layer;                    // Wind, Humidity, Cloudiness layer
-static TextLayer* s_condition_layer;              // Condition layer
-static TextLayer* s_calendar_back_layer;          // Calendar back layer
-static TextLayer* s_calendar_days_layer[7];       // Calendar days layer
+enum {
+  DAYS_PER_WEEK = 7,
+  DECIMAL_BASE = 10,
+  MAX_RETRIES = 10,
+  DEFAULT_UPDATE_INTERVAL = 30,
+  // Text buffer sizes
+  BATTERY_BUFFER_SIZE = 6,
+  TIME_BUFFER_SIZE = 6,
+  SUN_TIME_BUFFER_SIZE = 8,
+  SUN_TIMES_BUFFER_SIZE = 16,
+  DATE_BUFFER_SIZE = 18,
+  WHC_BUFFER_SIZE = 20,
+  HIGH_LOW_BUFFER_SIZE = 26,
+  CONDITION_BUFFER_SIZE = 15,
+  CALENDAR_BUFFER_SIZE = 9,
+  // Positions of the second week in a calendar day's text
+  CALENDAR_SECOND_NEWLINE = 5,
+  CALENDAR_SECOND_TENS = 6,
+  CALENDAR_SECOND_ONES = 7,
+};
+
+static const double FAHRENHEIT_PER_CELSIUS = 1.8;
+static const double FAHRENHEIT_OFFSET = 32;
+static const double KMH_PER_MS = 3.6;
+static const double MILES_PER_KM = 0.62137;
+static const double FEET_REMAINDER_INCHES = 3.37;  // A meter is 3 feet and 3.37 inches
+static const double INCHES_PER_FOOT = 12;
+
+static Window* s_main_window;                            // Main window
+static TextLayer* s_bt_status_layer;                     // BT status layer
+static TextLayer* s_battery_status_layer;                // Battery status layer
+static TextLayer* s_time_layer;                          // Time layer
+static TextLayer* s_sun_times_layer;                     // Sunrise and sunset layer
+static TextLayer* s_today_date_layer;                    // Date layer
+static TextLayer* s_today_date_underscore_layer;         // Underscore below the date
+static TextLayer* s_wupdated_layer;                      // When was the weather last updated
+static TextLayer* s_temperature_layer;                   // Weather layer
+static TextLayer* s_high_low_layer;                      // High-low temperature layer
+static TextLayer* s_whc_layer;                           // Wind, Humidity, Cloudiness layer
+static TextLayer* s_condition_layer;                     // Condition layer
+static TextLayer* s_calendar_back_layer;                 // Calendar back layer
+static TextLayer* s_calendar_days_layer[DAYS_PER_WEEK];  // Calendar days layer
 
 // static int s_fail_retry = 0; // How many times retried get_weather() if it failed to send app_msg
 // static int s_timeouts = 0; // How many timeouts happened while trying to get current weather
@@ -40,35 +68,35 @@ static long data[] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 0};  // sunrise, sunset, s_temp
                                                       // s_clouds,s_failed_count, s_wupdated_time
 
 // "Settings"
-int VIBRATE_C = 1;                 // Vibrate on connect
-int VIBRATE_DC = 1;                // Vibrate on disconnect
-int VIBRATE_ERR = 0;               // Vibrate on weather fetch error
-int VIBRATE_CHIME = 0;             // Vibrate every X minutes
-int TEMPERATURE_C = 1;             // Show temperature in celsius
-int WIND_S = 0;                    // Wind speed , 0 - m/s, 1 - k/h , 2 - f/s , 4 - m/h
-int WEATHER_UPDATE_INTERVAL = 30;  // How often to update the weather in minutes
+int VIBRATE_C = 1;                                      // Vibrate on connect
+int VIBRATE_DC = 1;                                     // Vibrate on disconnect
+int VIBRATE_ERR = 0;                                    // Vibrate on weather fetch error
+int VIBRATE_CHIME = 0;                                  // Vibrate every X minutes
+int TEMPERATURE_C = 1;                                  // Show temperature in celsius
+int WIND_S = 0;                                         // Wind speed , 0 - m/s, 1 - k/h , 2 - f/s , 4 - m/h
+int WEATHER_UPDATE_INTERVAL = DEFAULT_UPDATE_INTERVAL;  // How often to update the weather in minutes
 
 void update_bt_status(bool status);  // Update bluetooth connection status
-bool check_bt_status();              // Checks wheter we have a connection via update_bt_status and returns the status
+bool check_bt_status(void);          // Checks wheter we have a connection via update_bt_status and returns the status
 void update_battery_status(BatteryChargeState charge_state);                                        // Update battery level and status
-void update_time();                                                                                 // Update the time
+void update_time(void);                                                                             // Update the time
 void update_sun_times(long sunrise, long sunset);                                                   // Update sunrise and sunset
-void update_date();                                                                                 // Update the date line
+void update_date(void);                                                                             // Update the date line
 void inbox_received_callback(DictionaryIterator* iterator, void* context);                          // Self explanatory
 void inbox_dropped_callback(AppMessageResult reason, void* context);                                // Self explanatory
 void outbox_failed_callback(DictionaryIterator* iterator, AppMessageResult reason, void* context);  // Self explanatory
 void outbox_sent_callback(DictionaryIterator* iterator, void* context);                             // Self explanatory
-void update_weather();                                                                              // Request to update the weather
+void update_weather(void);                                                                          // Request to update the weather
 void update_temperature(int temp);                                                                  // Update the temperature
 void update_high_low(int high, int low);                                                            // Update the high and low temperatures
 void update_whc(int wind, int humidity, int clouds);               // Update wind speed, humidity %, clouds %
 void update_condition(char condition[]);                           // Update weather condition
-void update_calendar();                                            // Update the calendar
+void update_calendar(void);                                        // Update the calendar
 void tick_handler(struct tm* tick_time, TimeUnits units_changed);  // Handle minute ticks
 void main_window_load(Window* window);                             // Load window with layers
 void main_window_unload(Window* window);                           // Unload window of layers
 
-static void init() {
+static void init(void) {
   // Create main Window element and assign to pointer
   s_main_window = window_create();
   window_set_background_color(s_main_window, GColorBlack);
@@ -110,7 +138,7 @@ static void init() {
 
   long temp_time = time(NULL);  // Used to check how long since last weather update
   // If weather update failed 5 times in a previous instance or if it is longer than update interval
-  if ((data[KEY_FAILED_COUNT] != 0) || ((temp_time - data[KEY_WUPDATED_TIME]) >= (WEATHER_UPDATE_INTERVAL * 60))) {
+  if ((data[KEY_FAILED_COUNT] != 0) || ((temp_time - data[KEY_WUPDATED_TIME]) >= (WEATHER_UPDATE_INTERVAL * SECONDS_PER_MINUTE))) {
     // Check if we have BT connection
     if (check_bt_status()) {
       data[KEY_FAILED_COUNT] = 1;
@@ -128,7 +156,7 @@ static void init() {
   light_enable_interaction();  // Turn on the light when the watchface is started
 }
 
-static void deinit() {
+static void deinit(void) {
   //	persist_write_data(KEY_DATA, data, sizeof(data));
   persist_write_bool(KEY_CONNECTION_STATUS, s_connection_status);
   battery_state_service_unsubscribe();
@@ -144,8 +172,9 @@ int main(void) {
 }
 
 void tick_handler(struct tm* tick_time, TimeUnits units_changed) {
+  (void)units_changed;
   struct tm tick = *tick_time;
-  update_time(tick_time);
+  update_time();
 
   // Check if it's midnight to update the date and calendar
   if ((tick.tm_hour == 0) && (tick.tm_min == 0)) {
@@ -263,8 +292,8 @@ void main_window_load(Window* window) {
   layer_add_child(window_get_root_layer(window), text_layer_get_layer(s_calendar_back_layer));
 
   // Calendar days layers
-  for (int i = 0; i < 7; i++) {
-    s_calendar_days_layer[i] = text_layer_create(GRect(9 + 18 * i, 121, 18, 47));
+  for (int i = 0; i < DAYS_PER_WEEK; i++) {
+    s_calendar_days_layer[i] = text_layer_create(GRect((int16_t)(9 + (18 * i)), 121, 18, 47));
     text_layer_set_font(s_calendar_days_layer[i], fonts_get_system_font(FONT_KEY_GOTHIC_14));
     text_layer_set_text_alignment(s_calendar_days_layer[i], GTextAlignmentCenter);
     layer_add_child(window_get_root_layer(window), text_layer_get_layer(s_calendar_days_layer[i]));
@@ -272,7 +301,8 @@ void main_window_load(Window* window) {
 }
 
 void main_window_unload(Window* window) {
-  for (int i = 6; i >= 0; i--) {
+  (void)window;
+  for (int i = DAYS_PER_WEEK - 1; i >= 0; i--) {
     text_layer_destroy(s_calendar_days_layer[i]);
   }
   text_layer_destroy(s_calendar_back_layer);
@@ -290,11 +320,11 @@ void main_window_unload(Window* window) {
 }
 
 void update_bt_status(bool status) {
-  if (status == true) {
+  if (status) {
     text_layer_set_background_color(s_bt_status_layer, GColorClear);
     text_layer_set_text_color(s_bt_status_layer, GColorWhite);
     text_layer_set_text(s_bt_status_layer, "BT");
-    if (s_connection_status == false) {
+    if (!s_connection_status) {
       if (VIBRATE_C == 1) {
         vibes_short_pulse();
       }
@@ -311,21 +341,21 @@ void update_bt_status(bool status) {
     text_layer_set_background_color(s_bt_status_layer, GColorWhite);
     text_layer_set_text_color(s_bt_status_layer, GColorBlack);
     text_layer_set_text(s_bt_status_layer, "NO-BT");
-    if ((VIBRATE_DC == 1) && (s_connection_status == true)) {
+    if ((VIBRATE_DC == 1) && s_connection_status) {
       vibes_double_pulse();
     }
     s_connection_status = false;
   }
 }
 
-bool check_bt_status() {
+bool check_bt_status(void) {
   update_bt_status(bluetooth_connection_service_peek());
   return s_connection_status;
 }
 
 void update_battery_status(BatteryChargeState charge_state) {
-  static char buffer_battery[6];
-  if (charge_state.is_charging == true) {
+  static char buffer_battery[BATTERY_BUFFER_SIZE];
+  if (charge_state.is_charging) {
     snprintf(buffer_battery, sizeof(buffer_battery), "+%d%%", charge_state.charge_percent);
   } else {
     snprintf(buffer_battery, sizeof(buffer_battery), "%d%%", charge_state.charge_percent);
@@ -333,12 +363,12 @@ void update_battery_status(BatteryChargeState charge_state) {
   text_layer_set_text(s_battery_status_layer, buffer_battery);
 }
 
-void update_time() {
+void update_time(void) {
   time_t temp_time = time(NULL);
   struct tm* tick = localtime(&temp_time);
-  static char buffer_time[6];
+  static char buffer_time[TIME_BUFFER_SIZE];
 
-  if (clock_is_24h_style() == true) {
+  if (clock_is_24h_style()) {
     strftime(buffer_time, sizeof(buffer_time), "%H:%M", tick);
   } else {
     strftime(buffer_time, sizeof(buffer_time), "%I:%M", tick);
@@ -350,36 +380,37 @@ void update_time() {
   }
 }
 
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void update_sun_times(long sunrise, long sunset) {
-  static char buffer_times[16];
-  char buffer_rise[8];
-  char buffer_set[8];
+  static char buffer_times[SUN_TIMES_BUFFER_SIZE];
+  char buffer_rise[SUN_TIME_BUFFER_SIZE];
+  char buffer_set[SUN_TIME_BUFFER_SIZE];
   time_t tmp_time = sunrise;
   struct tm* tmp = gmtime(&tmp_time);
-  if (clock_is_24h_style() == true) {
+  if (clock_is_24h_style()) {
     strftime(buffer_rise, sizeof(buffer_rise), "R:%H:%M", tmp);
-    time_t tmp_time = sunset;
-    struct tm* tmp = gmtime(&tmp_time);
+    tmp_time = sunset;
+    tmp = gmtime(&tmp_time);
     strftime(buffer_set, sizeof(buffer_set), "S:%H:%M", tmp);
   } else {
     strftime(buffer_rise, sizeof(buffer_rise), "R:%I:%M", tmp);
-    time_t tmp_time = sunset;
-    struct tm* tmp = gmtime(&tmp_time);
+    tmp_time = sunset;
+    tmp = gmtime(&tmp_time);
     strftime(buffer_set, sizeof(buffer_set), "S:%I:%M", tmp);
   }
   snprintf(buffer_times, sizeof(buffer_times), "%s\n%s", buffer_rise, buffer_set);
   text_layer_set_text(s_sun_times_layer, buffer_times);
 }
 
-void update_date() {
+void update_date(void) {
   time_t temp_time = time(NULL);
   struct tm* today = localtime(&temp_time);
-  static char buffer_date[18];
+  static char buffer_date[DATE_BUFFER_SIZE];
   strftime(buffer_date, sizeof(buffer_date), "%A %b %d.", today);
   text_layer_set_text(s_today_date_layer, buffer_date);
 }
 
-void update_weather() {
+void update_weather(void) {
   DictionaryIterator* iter;
   app_message_outbox_begin(&iter);
   dict_write_uint8(iter, 0, 0);
@@ -390,42 +421,47 @@ void update_weather() {
 void update_temperature(int temp) {
   static char buffer_temperature[] = "°°°°°";
   if (TEMPERATURE_C == 0) {
-    temp = (int)((temp * 1.8) + 32);
+    temp = (int)((temp * FAHRENHEIT_PER_CELSIUS) + FAHRENHEIT_OFFSET);
   }
   if (temp < 0) {
     text_layer_set_font(s_temperature_layer, fonts_get_system_font(FONT_KEY_GOTHIC_28));
   } else {
     text_layer_set_font(s_temperature_layer, fonts_get_system_font(FONT_KEY_GOTHIC_28_BOLD));
   }
-  snprintf(buffer_temperature, sizeof(buffer_temperature), "%d°", (int)temp);
+  snprintf(buffer_temperature, sizeof(buffer_temperature), "%d°", temp);
   text_layer_set_text(s_temperature_layer, buffer_temperature);
 }
 
 void update_high_low(int high, int low) {
   if (TEMPERATURE_C == 0) {
-    high = (int)((high * 1.8) + 32);
-    low = (int)((low * 1.8) + 32);
+    high = (int)((high * FAHRENHEIT_PER_CELSIUS) + FAHRENHEIT_OFFSET);
+    low = (int)((low * FAHRENHEIT_PER_CELSIUS) + FAHRENHEIT_OFFSET);
   }
-  static char buffer_high_low[26] = "max: °°°\nmin: °°°";
+  static char buffer_high_low[HIGH_LOW_BUFFER_SIZE] = "max: °°°\nmin: °°°";
   snprintf(buffer_high_low, sizeof(buffer_high_low), "max:%d°\nmin:%d°", high, low);
   text_layer_set_text(s_high_low_layer, buffer_high_low);
 }
 
 void update_whc(int wind, int humidity, int clouds) {
-  static char buffer_whc[20];
+  static char buffer_whc[WHC_BUFFER_SIZE];
   switch (WIND_S) {
     case 0:  // m/s - meters/second
       snprintf(buffer_whc, sizeof(buffer_whc), "%dm/s\nh:%d%%\nc:%d%%", wind, humidity, clouds);
       break;
 
     case 1:  // k/h - kilometer/hour
-      snprintf(buffer_whc, sizeof(buffer_whc), "%dk/s\nh:%d%%\nc:%d%%", (int)(wind * 3.6), humidity, clouds);
+      snprintf(buffer_whc, sizeof(buffer_whc), "%dk/s\nh:%d%%\nc:%d%%", (int)(wind * KMH_PER_MS), humidity, clouds);
       break;
     case 2:  // f/s - feet/second
-      snprintf(buffer_whc, sizeof(buffer_whc), "%df/s\nh:%d%%\nc:%d%%", (int)(3 * wind + ((3.37 * wind) / 12)), humidity, clouds);
+      snprintf(buffer_whc,
+               sizeof(buffer_whc),
+               "%df/s\nh:%d%%\nc:%d%%",
+               (int)((3 * wind) + ((FEET_REMAINDER_INCHES * wind) / INCHES_PER_FOOT)),
+               humidity,
+               clouds);
       break;
     case 3:  // m/h - mile/hour
-      snprintf(buffer_whc, sizeof(buffer_whc), "%dm/s\nh:%d%%\nc:%d%%", (int)(wind * 3.6 * 0.62137), humidity, clouds);
+      snprintf(buffer_whc, sizeof(buffer_whc), "%dm/s\nh:%d%%\nc:%d%%", (int)(wind * KMH_PER_MS * MILES_PER_KM), humidity, clouds);
       break;
     default:  // Shouldn't happen but just in case
       snprintf(buffer_whc, sizeof(buffer_whc), "%dm/s\nh:%d%%\nc:%d%%", wind, humidity, clouds);
@@ -435,16 +471,16 @@ void update_whc(int wind, int humidity, int clouds) {
 }
 
 void update_condition(char condition[]) {
-  static char buffer_condition[15];
+  static char buffer_condition[CONDITION_BUFFER_SIZE];
   snprintf(buffer_condition, sizeof(buffer_condition), "%s.", condition);
   text_layer_set_text(s_condition_layer, buffer_condition);
 }
 
-void update_calendar() {
+void update_calendar(void) {
   time_t temp_time = time(NULL);
   struct tm* today = localtime(&temp_time);
 
-  for (int i = 0; i < 7; i++) {
+  for (int i = 0; i < DAYS_PER_WEEK; i++) {
     if (i == today->tm_wday) {
       text_layer_set_background_color(s_calendar_days_layer[i], GColorBlack);
       text_layer_set_text_color(s_calendar_days_layer[i], GColorWhite);
@@ -454,9 +490,10 @@ void update_calendar() {
     }
   }
 
-  temp_time -= today->tm_wday * (60 * 60 * 24);
+  temp_time -= today->tm_wday * SECONDS_PER_DAY;
   today = localtime(&temp_time);
-  static char buffer_cal[7][9];
+  static char buffer_cal[DAYS_PER_WEEK][CALENDAR_BUFFER_SIZE];
+  // NOLINTBEGIN(readability-magic-numbers): the indexes are the weekdays.
   {
     buffer_cal[0][0] = 'S';
     buffer_cal[0][1] = 'u';
@@ -473,40 +510,42 @@ void update_calendar() {
     buffer_cal[6][0] = 'S';
     buffer_cal[6][1] = 'a';
   }
-  for (int i = 0; i < 7; i++) {
+  // NOLINTEND(readability-magic-numbers)
+  for (int i = 0; i < DAYS_PER_WEEK; i++) {
     buffer_cal[i][2] = '\n';
-    buffer_cal[i][5] = '\n';
+    buffer_cal[i][CALENDAR_SECOND_NEWLINE] = '\n';
     int day = today->tm_mday;
-    if (day > 9) {
-      buffer_cal[i][3] = (day / 10) + 48;
+    if (day >= DECIMAL_BASE) {
+      buffer_cal[i][3] = (char)((day / DECIMAL_BASE) + '0');
     } else {
       buffer_cal[i][3] = '0';
     }
-    buffer_cal[i][4] = (day % 10) + 48;
-    temp_time += (7 * 60 * 60 * 24);
+    buffer_cal[i][4] = (char)((day % DECIMAL_BASE) + '0');
+    temp_time += (DAYS_PER_WEEK * SECONDS_PER_DAY);
     today = localtime(&temp_time);
     day = today->tm_mday;
-    if (day > 9) {
-      buffer_cal[i][6] = (day / 10) + 48;
+    if (day >= DECIMAL_BASE) {
+      buffer_cal[i][CALENDAR_SECOND_TENS] = (char)((day / DECIMAL_BASE) + '0');
     } else {
-      buffer_cal[i][6] = '0';
+      buffer_cal[i][CALENDAR_SECOND_TENS] = '0';
     }
-    buffer_cal[i][7] = (day % 10) + 48;
+    buffer_cal[i][CALENDAR_SECOND_ONES] = (char)((day % DECIMAL_BASE) + '0');
     text_layer_set_text(s_calendar_days_layer[i], buffer_cal[i]);
 
-    temp_time -= (6 * 60 * 60 * 24);
+    temp_time -= ((DAYS_PER_WEEK - 1) * SECONDS_PER_DAY);
     today = localtime(&temp_time);
   }
 }
 
 void inbox_received_callback(DictionaryIterator* iterator, void* context) {
+  (void)context;
   //	APP_LOG(APP_LOG_LEVEL_INFO, "Recieved callback.");
   // Read first item
-  Tuple* t = dict_read_first(iterator);
-  if (t->key == KEY_TIMEOUT) {
+  Tuple* tuple = dict_read_first(iterator);
+  if (tuple->key == KEY_TIMEOUT) {
     //		s_timeouts++;
     data[KEY_FAILED_COUNT]++;
-    if (data[KEY_FAILED_COUNT <= 10]) {
+    if (data[KEY_FAILED_COUNT <= MAX_RETRIES]) {
       update_weather();
     }
     /*		if(s_timeouts < 10){
@@ -519,40 +558,40 @@ void inbox_received_callback(DictionaryIterator* iterator, void* context) {
     return;
   }
   // For all items
-  while (t != NULL) {
-    switch (t->key) {
+  while (tuple != NULL) {
+    switch (tuple->key) {
       case KEY_SUNRISE:
-        data[KEY_SUNRISE] = (int)t->value->int32;
+        data[KEY_SUNRISE] = (int)tuple->value->int32;
         break;
       case KEY_SUNSET:
-        data[KEY_SUNSET] = (int)t->value->int32;
+        data[KEY_SUNSET] = (int)tuple->value->int32;
         break;
       case KEY_TEMPERATURE:
-        data[KEY_TEMPERATURE] = (int)t->value->int32;
+        data[KEY_TEMPERATURE] = (int)tuple->value->int32;
         break;
       case KEY_MAX:
-        data[KEY_MAX] = (int)t->value->int32;
+        data[KEY_MAX] = (int)tuple->value->int32;
         break;
       case KEY_MIN:
-        data[KEY_MIN] = (int)t->value->int32;
+        data[KEY_MIN] = (int)tuple->value->int32;
         break;
       case KEY_WIND:
-        data[KEY_WIND] = (int)t->value->int32;
+        data[KEY_WIND] = (int)tuple->value->int32;
         break;
       case KEY_HUMIDITY:
-        data[KEY_HUMIDITY] = (int)t->value->int32;
+        data[KEY_HUMIDITY] = (int)tuple->value->int32;
         break;
       case KEY_CLOUDS:
-        data[KEY_CLOUDS] = (int)t->value->int32;
+        data[KEY_CLOUDS] = (int)tuple->value->int32;
         break;
       case KEY_CONDITION:
-        snprintf(s_condition, sizeof(s_condition), "%s", t->value->cstring);
+        snprintf(s_condition, sizeof(s_condition), "%s", tuple->value->cstring);
         break;
       default:
-        APP_LOG(APP_LOG_LEVEL_ERROR, "Key %d not recognized!", (int)t->key);
+        APP_LOG(APP_LOG_LEVEL_ERROR, "Key %d not recognized!", (int)tuple->key);
         break;
     }
-    t = dict_read_next(iterator);
+    tuple = dict_read_next(iterator);
   }
   update_sun_times(data[KEY_SUNRISE], data[KEY_SUNSET]);
   update_temperature(data[KEY_TEMPERATURE]);
@@ -562,7 +601,7 @@ void inbox_received_callback(DictionaryIterator* iterator, void* context) {
 
   time_t temp_time = data[KEY_WUPDATED_TIME] = time(NULL);
   struct tm* tick = localtime(&temp_time);
-  if (clock_is_24h_style() == true) {
+  if (clock_is_24h_style()) {
     strftime(s_wupdated_time_string, sizeof(s_wupdated_time_string), "%H:%M", tick);
   } else {
     strftime(s_wupdated_time_string, sizeof(s_wupdated_time_string), "%I:%M", tick);
@@ -581,17 +620,22 @@ void inbox_received_callback(DictionaryIterator* iterator, void* context) {
 }
 
 void inbox_dropped_callback(AppMessageResult reason, void* context) {
+  (void)reason;
+  (void)context;
   //	APP_LOG(APP_LOG_LEVEL_ERROR, "Message dropped!");
   data[KEY_FAILED_COUNT]++;
-  if (data[KEY_FAILED_COUNT] <= 10) {
+  if (data[KEY_FAILED_COUNT] <= MAX_RETRIES) {
     update_weather();
   }
 }
 
 void outbox_failed_callback(DictionaryIterator* iterator, AppMessageResult reason, void* context) {
+  (void)iterator;
+  (void)reason;
+  (void)context;
   //	APP_LOG(APP_LOG_LEVEL_ERROR, "Outbox send failed!");
   data[KEY_FAILED_COUNT]++;
-  if (data[KEY_FAILED_COUNT] <= 10) {
+  if (data[KEY_FAILED_COUNT] <= MAX_RETRIES) {
     update_weather();
   }
   /*
@@ -611,6 +655,8 @@ void outbox_failed_callback(DictionaryIterator* iterator, AppMessageResult reaso
 }
 
 void outbox_sent_callback(DictionaryIterator* iterator, void* context) {
+  (void)iterator;
+  (void)context;
   //	s_fail_retry = 0;
   //	APP_LOG(APP_LOG_LEVEL_INFO, "Outbox send success!");
 }
