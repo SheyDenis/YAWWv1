@@ -1,5 +1,5 @@
-# Yet Another Weather Watchface V2
-YAWWv2 Pebble watchface: time, date, a two week calendar, battery and Bluetooth status, and the local weather. Runs on the
+# Yet Another Weather Watchface (YAWW)
+YAWW Pebble watchface: time, date, a two week calendar, battery and Bluetooth status, and the local weather. Runs on the
 rectangular watches (aplite, basalt, diorite, emery, flint).
 
 [Original version in the Pebble Appstore](https://apps.repebble.com/yawwc_56250097851cda8fa100005e)
@@ -18,7 +18,7 @@ Requirements: [uv](https://docs.astral.sh/uv/) and Node.js. The emulator also ne
 
 ```bash
 scripts/install-sdk.sh       # pebble-tool into .venv/, the Pebble SDK into .pebble/
-uv run poe build             # build/YAWWv1.pbw
+uv run poe build             # build/YAWW.pbw, named after the checkout directory
 uv run poe run [platform]    # emulator: aplite, basalt (default), diorite, emery, flint
 uv run poe screenshots       # screenshots/, one per platform
 ```
@@ -61,7 +61,7 @@ act push -W .github/workflows/release.yml                 # release job, without
 
 ```bash
 container="$(docker ps -a --filter name=act-Release --format '{{.Names}}')"
-docker cp "$container:$PWD/screenshots" /tmp/yawwv1-screenshots
+docker cp "$container:$PWD/screenshots" /tmp/yaww-screenshots
 docker rm -f "$container"
 ```
 

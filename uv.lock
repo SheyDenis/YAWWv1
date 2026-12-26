@@ -1075,7 +1075,7 @@ wheels = [
 ]
 
 [[package]]
-name = "yawwv2"
+name = "yaww"
 version = "2.0.0"
 source = { virtual = "." }
 dependencies = [

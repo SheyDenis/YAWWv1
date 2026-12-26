@@ -1,5 +1,5 @@
 {
-  "name": "yawwv2",
+  "name": "yaww",
   "author": "SheyDenis",
   "version": "2.0.0",
   "private": true,
@@ -24,7 +24,7 @@
       "location"
     ],
     "projectType": "native",
-    "displayName": "Yet Another Weather Watchface V2",
+    "displayName": "Yet Another Weather Watchface",
     "uuid": "98d7c096-82e9-4d88-b40a-d358c694aba5",
     "watchapp": {
       "watchface": true

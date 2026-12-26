@@ -1,6 +1,6 @@
 ---
 name: open-pr
-description: Open a pull request in this YAWWv1 repo, including the required version bump in `package.json` and a PR title that starts with that version. Use whenever the user asks to open, create, raise or submit a PR / pull request, or to "send this for review" or "PR this branch", even if they don't mention the version. Also use when pushing more work to a branch with an open PR, or when editing an open PR's title or description.
+description: Open a pull request in this YAWW repo, including the required version bump in `package.json` and a PR title that starts with that version. Use whenever the user asks to open, create, raise or submit a PR / pull request, or to "send this for review" or "PR this branch", even if they don't mention the version. Also use when pushing more work to a branch with an open PR, or when editing an open PR's title or description.
 ---
 
 # open-pr
