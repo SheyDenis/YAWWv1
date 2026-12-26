@@ -10,6 +10,7 @@
     "pebble-app"
   ],
   "pebble": {
+    "manifestVersion": 1,
     "sdkVersion": "3",
     "targetPlatforms": [
       "aplite",
