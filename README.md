@@ -19,6 +19,13 @@ This repo will be refactored again once a Pebble SDK with CMake support is relea
 - The layout is fixed at 144x168, so on emery (200x228) it only fills the top left corner.
 - The aplite screenshot can show the wrong date.
 
+## LLM skills
+
+[Claude Code](https://claude.com/claude-code) skills in `.claude/skills/`:
+
+- `open-pr`: bumps the version, runs the checks and opens a pull request.
+- `pebble-sdk-updates`: summarizes newer Pebble SDK and pebble-tool releases, and whether CMake support is out.
+
 ## Development
 
 Requirements: [uv](https://docs.astral.sh/uv/) and Node.js. The emulator also needs SDL2, GLib, pixman, zlib and sndio, see the
