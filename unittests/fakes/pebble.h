@@ -21,6 +21,4 @@ typedef enum {
 
 void app_log(uint8_t log_level, char const* src_filename, int src_line_number, char const* fmt, ...);
 
-#define APP_LOG(level, fmt, args...) app_log(level, __FILE_NAME__, __LINE__, fmt, ##args)
-
 #endif  // YAWW_FAKE_PEBBLE_H_
