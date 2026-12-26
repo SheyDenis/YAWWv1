@@ -43,8 +43,9 @@ Use `scripts/pebble.sh` instead of `pebble`, so the SDK in the repo is used.
 ### Logging
 
 `src/c/logging.h` has `LOG_ERROR()`, `LOG_WARNING()`, `LOG_INFO()`, `LOG_DEBUG()` and `LOG_DEBUG_VERBOSE()`, filtered by
-`g_logger.level`, which starts at `DEFAULT_LOG_LEVEL` (debug). Use them instead of `APP_LOG()`. Read the output with
-`scripts/pebble.sh logs`.
+the level of `g_logger`, which starts at `DEFAULT_LOG_LEVEL` (debug, in `src/c/constants.h`) and is changed with
+`g_logger.set_log_level()`. `init_logger()` turns logging off if the `DISABLE_LOGGING` environment variable is true. Use the
+macros instead of `APP_LOG()`. Read the output with `scripts/pebble.sh logs`.
 
 ### Environment variables
 

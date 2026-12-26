@@ -23,8 +23,10 @@
 #endif  // ENV_VAR_OPEN_WEATHER_MAP_API_KEY
 
 #ifndef ENV_VAR_DISABLE_LOGGING
-/** Bool: turns logging off. Nothing reads it yet. */
+/** Bool: turns logging off, read by init_logger(). */
 #define ENV_VAR_DISABLE_LOGGING "DISABLE_LOGGING"
+/** Logging stays on if ENV_VAR_DISABLE_LOGGING is unset. */
+#define ENV_VAR_DISABLE_LOGGING_DEFAULT false
 #endif  // ENV_VAR_DISABLE_LOGGING
 
 /** Whether the variable is set, even to an empty string. */

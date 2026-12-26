@@ -35,7 +35,7 @@ ADD_LIBRARY(yaww_ide OBJECT EXCLUDE_FROM_ALL ${sources})
 TARGET_COMPILE_DEFINITIONS(yaww_ide PRIVATE ${PEBBLE_DEFINITIONS})
 TARGET_COMPILE_OPTIONS(yaww_ide PRIVATE -mcpu=cortex-m3 -mthumb)
 SET_CMAKE_TARGET_PROPERTIES(TARGET yaww_ide)
-SET_COMPILER_WARNING_FLAGS(TARGET yaww_ide)
+SET_COMPILER_WARNING_FLAGS(TARGET yaww_ide SUPPRESS c23-extensions)
 TARGET_INCLUDE_DIRECTORIES(yaww_ide SYSTEM PRIVATE
                            "${PEBBLE_SDK}/sdk-core/pebble/${PEBBLE_PLATFORM}/include"
                            build/include

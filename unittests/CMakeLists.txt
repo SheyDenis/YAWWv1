@@ -3,9 +3,12 @@ INCLUDE("${PROJECT_SOURCE_DIR}/cmake/cmake-utils.cmake")
 INCLUDE("${PROJECT_SOURCE_DIR}/cmake/compiler-utils.cmake")
 FIND_PACKAGE(cmocka CONFIG REQUIRED)
 
-ADD_EXECUTABLE(test_logging test_logging.c "${PROJECT_SOURCE_DIR}/src/c/logging.c")
+ADD_EXECUTABLE(test_logging test_logging.c "${PROJECT_SOURCE_DIR}/src/c/logging.c"
+               "${PROJECT_SOURCE_DIR}/src/c/utils/env-vars.c")
 SET_CMAKE_TARGET_PROPERTIES(TARGET test_logging)
 TARGET_INCLUDE_DIRECTORIES(test_logging PRIVATE fakes "${PROJECT_SOURCE_DIR}/src/c")
+# setenv() and unsetenv() are POSIX, which C99 without extensions hides.
+TARGET_COMPILE_DEFINITIONS(test_logging PRIVATE _POSIX_C_SOURCE=200112L)
 SET_COMPILER_WARNING_FLAGS(TARGET test_logging SUPPRESS c23-extensions)
 TARGET_LINK_LIBRARIES(test_logging PRIVATE cmocka::cmocka)
 ADD_TEST(NAME test_logging COMMAND test_logging)

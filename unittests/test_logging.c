@@ -6,8 +6,10 @@
  *
  */
 
+#include "constants.h"
 #include "logging.h"
 #include "utils/attributes.h"
+#include "utils/env-vars.h"
 
 #include <pebble.h>
 
@@ -16,6 +18,7 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 // A call that no test expects fails the test.
 void app_log(uint8_t log_level, char const* src_filename, int src_line_number, char const* fmt, ...) {
@@ -52,13 +55,13 @@ static char const* const NAMES[] = {"OFF", "ERROR", "WARN", "INFO", "DEBUG", "DE
 
 static int reset_logger(void** state) {
   MAYBE_UNUSED(state);
-  g_logger.level = DEFAULT_LOG_LEVEL;
+  g_logger.set_log_level(DEFAULT_LOG_LEVEL);
   return 0;
 }
 
 static void test_default_level(void** state) {
   MAYBE_UNUSED(state);
-  assert_int_equal(g_logger.level, DEFAULT_LOG_LEVEL);
+  assert_int_equal(g_logger.log_level(), DEFAULT_LOG_LEVEL);
 }
 
 static void test_level_to_string(void** state) {
@@ -73,16 +76,17 @@ static void test_is_enabled(void** state) {
   MAYBE_UNUSED(state);
   // Skips OFF as a message level: it is not something to log.
   for (size_t logger_level = 0; logger_level < LEVEL_COUNT; logger_level++) {
-    struct Logger const logger = {.level = LEVELS[logger_level]};
+    g_logger.set_log_level(LEVELS[logger_level]);
+    assert_int_equal(g_logger.log_level(), LEVELS[logger_level]);
     for (size_t level = 1; level < LEVEL_COUNT; level++) {
-      assert_int_equal(logger_is_enabled(&logger, LEVELS[level]), level <= logger_level);
+      assert_int_equal(g_logger.logger_is_enabled(LEVELS[level]), level <= logger_level);
     }
   }
 }
 
 static void test_macros_log_at_their_level(void** state) {
   MAYBE_UNUSED(state);
-  g_logger.level = LOG_LEVEL_DEBUG_VERBOSE;
+  g_logger.set_log_level(LOG_LEVEL_DEBUG_VERBOSE);
 
   EXPECT_LOG(APP_LOG_LEVEL_ERROR, __LINE__ + 1, "e");
   LOG_ERROR("e");
@@ -102,15 +106,34 @@ static void test_format_arguments(void** state) {
   LOG_ERROR("failed %d times: %s", 3, "timeout");
 }
 
+// Any app_log() call here is unexpected, so it fails the test.
 static void test_filtered_out(void** state) {
   MAYBE_UNUSED(state);
-  g_logger.level = LOG_LEVEL_OFF;
-  int evaluated = 0;
+  g_logger.set_log_level(LOG_LEVEL_OFF);
 
-  LOG_ERROR("%d", ++evaluated);
-  LOG_DEBUG_VERBOSE("%d", ++evaluated);
+  LOG_ERROR("e");
+  LOG_WARNING("w");
+  LOG_INFO("i");
+  LOG_DEBUG("d");
+  LOG_DEBUG_VERBOSE("v");
+}
 
-  assert_int_equal(evaluated, 0);
+static void test_init_keeps_logging(void** state) {
+  MAYBE_UNUSED(state);
+  assert_int_equal(unsetenv(ENV_VAR_DISABLE_LOGGING), 0);
+  init_logger();
+  assert_int_equal(g_logger.log_level(), DEFAULT_LOG_LEVEL);
+  g_logger.set_log_level(LOG_LEVEL_ERROR);
+  assert_int_equal(g_logger.log_level(), LOG_LEVEL_ERROR);
+}
+
+static void test_init_disables_logging(void** state) {
+  MAYBE_UNUSED(state);
+  assert_int_equal(setenv(ENV_VAR_DISABLE_LOGGING, "1", 1), 0);
+  init_logger();
+  g_logger.set_log_level(LOG_LEVEL_DEBUG_VERBOSE);
+  assert_int_equal(g_logger.log_level(), LOG_LEVEL_OFF);
+  LOG_ERROR("e");
 }
 
 // The macros must be a single statement, or the else binds to the macro's if.
@@ -138,6 +161,8 @@ int main(void) {
       cmocka_unit_test_setup(test_format_arguments, reset_logger),
       cmocka_unit_test_setup(test_filtered_out, reset_logger),
       cmocka_unit_test_setup(test_macro_in_if_else, reset_logger),
+      cmocka_unit_test_setup(test_init_keeps_logging, reset_logger),
+      cmocka_unit_test_setup(test_init_disables_logging, reset_logger),  // Last: it can't be undone.
   };
   return cmocka_run_group_tests(tests, NULL, NULL);
 }
