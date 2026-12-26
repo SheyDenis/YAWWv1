@@ -7,6 +7,7 @@
  */
 
 #include "logging.h"
+#include "utils/attributes.h"
 
 #include <pebble.h>
 
@@ -50,18 +51,18 @@ static char const* const NAMES[] = {"OFF", "ERROR", "WARN", "INFO", "DEBUG", "DE
 #define LEVEL_COUNT (sizeof(LEVELS) / sizeof(LEVELS[0]))
 
 static int reset_logger(void** state) {
-  (void)state;
+  MAYBE_UNUSED(state);
   g_logger.level = DEFAULT_LOG_LEVEL;
   return 0;
 }
 
 static void test_default_level(void** state) {
-  (void)state;
+  MAYBE_UNUSED(state);
   assert_int_equal(g_logger.level, DEFAULT_LOG_LEVEL);
 }
 
 static void test_level_to_string(void** state) {
-  (void)state;
+  MAYBE_UNUSED(state);
   for (size_t i = 0; i < LEVEL_COUNT; i++) {
     assert_string_equal(log_level_to_string(LEVELS[i]), NAMES[i]);
   }
@@ -69,7 +70,7 @@ static void test_level_to_string(void** state) {
 }
 
 static void test_is_enabled(void** state) {
-  (void)state;
+  MAYBE_UNUSED(state);
   // Skips OFF as a message level: it is not something to log.
   for (size_t logger_level = 0; logger_level < LEVEL_COUNT; logger_level++) {
     struct Logger const logger = {.level = LEVELS[logger_level]};
@@ -80,7 +81,7 @@ static void test_is_enabled(void** state) {
 }
 
 static void test_macros_log_at_their_level(void** state) {
-  (void)state;
+  MAYBE_UNUSED(state);
   g_logger.level = LOG_LEVEL_DEBUG_VERBOSE;
 
   EXPECT_LOG(APP_LOG_LEVEL_ERROR, __LINE__ + 1, "e");
@@ -96,13 +97,13 @@ static void test_macros_log_at_their_level(void** state) {
 }
 
 static void test_format_arguments(void** state) {
-  (void)state;
+  MAYBE_UNUSED(state);
   EXPECT_LOG(APP_LOG_LEVEL_ERROR, __LINE__ + 1, "failed 3 times: timeout");
   LOG_ERROR("failed %d times: %s", 3, "timeout");
 }
 
 static void test_filtered_out(void** state) {
-  (void)state;
+  MAYBE_UNUSED(state);
   g_logger.level = LOG_LEVEL_OFF;
   int evaluated = 0;
 
@@ -114,8 +115,8 @@ static void test_filtered_out(void** state) {
 
 // The macros must be a single statement, or the else binds to the macro's if.
 static void test_macro_in_if_else(void** state) {
-  (void)state;
-  volatile bool condition = false;
+  MAYBE_UNUSED(state);
+  bool volatile condition = false;
   bool took_else = false;
 
   // clang-format off: braces would hide what this tests.

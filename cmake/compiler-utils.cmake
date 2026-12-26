@@ -2,14 +2,15 @@
 #
 # Parameters:
 #   TARGET - The target to which the compiler warning flags will be applied.
+#   SUPPRESS - Optional list of warnings to disable, each added as -Wno-<warning>.
 #
 # Usage:
-#   SET_COMPILER_WARNING_FLAGS(TARGET <target>)
+#   SET_COMPILER_WARNING_FLAGS(TARGET <target> [SUPPRESS <warning>...])
 FUNCTION(SET_COMPILER_WARNING_FLAGS)
     CMAKE_PARSE_ARGUMENTS(COMPILER_WARNING
                           ""
                           "TARGET"
-                          ""
+                          "SUPPRESS"
                           ${ARGN}
     )
     IF (NOT DEFINED COMPILER_WARNING_TARGET)
@@ -42,6 +43,13 @@ FUNCTION(SET_COMPILER_WARNING_FLAGS)
                            -Werror=useless-cast
                            -Werror=write-strings
     )
+    # After the -Werror flags, so these win.
+    IF (DEFINED COMPILER_WARNING_SUPPRESS)
+        FOREACH (warning IN LISTS COMPILER_WARNING_SUPPRESS)
+            TARGET_COMPILE_OPTIONS(${COMPILER_WARNING_TARGET} PRIVATE "-Wno-${warning}")
+        ENDFOREACH ()
+        MESSAGE(WARNING "SET_COMPILER_WARNING_FLAGS: disabled for ${COMPILER_WARNING_TARGET}: ${COMPILER_WARNING_SUPPRESS}")
+    ENDIF ()
 ENDFUNCTION(SET_COMPILER_WARNING_FLAGS)
 
 # Sets sanitizer flags for the specified target.

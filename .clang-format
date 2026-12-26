@@ -23,3 +23,4 @@ IncludeCategories:
     Priority: 3
 SeparateDefinitionBlocks: Always
 InsertBraces: true
+QualifierAlignment: Right

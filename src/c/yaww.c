@@ -40,12 +40,12 @@ enum {
   CALENDAR_SECOND_ONES = 7,
 };
 
-static const double FAHRENHEIT_PER_CELSIUS = 1.8;
-static const double FAHRENHEIT_OFFSET = 32;
-static const double KMH_PER_MS = 3.6;
-static const double MILES_PER_KM = 0.62137;
-static const double FEET_REMAINDER_INCHES = 3.37;  // A meter is 3 feet and 3.37 inches
-static const double INCHES_PER_FOOT = 12;
+static double const FAHRENHEIT_PER_CELSIUS = 1.8;
+static double const FAHRENHEIT_OFFSET = 32;
+static double const KMH_PER_MS = 3.6;
+static double const MILES_PER_KM = 0.62137;
+static double const FEET_REMAINDER_INCHES = 3.37;  // A meter is 3 feet and 3.37 inches
+static double const INCHES_PER_FOOT = 12;
 
 static Window* s_main_window;                            // Main window
 static TextLayer* s_bt_status_layer;                     // BT status layer

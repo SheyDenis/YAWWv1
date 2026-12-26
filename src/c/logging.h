@@ -48,12 +48,15 @@ char const* log_level_to_string(enum LogLevel level);
 /** Whether the logger's level lets `level` through. */
 bool logger_is_enabled(struct Logger const* logger, enum LogLevel level);
 
-/** Logs through g_logger. A macro, so APP_LOG() records the caller's file and line. */
-#define LOG_AT(level, ...)                     \
-  do {                                         \
-    if (logger_is_enabled(&g_logger, level)) { \
-      APP_LOG(level, __VA_ARGS__);             \
-    }                                          \
+/**
+ * Logs through g_logger. A macro, so the caller's file and line are recorded. It calls app_log() itself:
+ * APP_LOG() takes the format separately, which leaves its `...` empty for a message without arguments.
+ */
+#define LOG_AT(level, ...)                                  \
+  do {                                                      \
+    if (logger_is_enabled(&g_logger, level)) {              \
+      app_log(level, __FILE_NAME__, __LINE__, __VA_ARGS__); \
+    }                                                       \
   } while (0)
 
 /** Something failed. */
