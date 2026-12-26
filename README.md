@@ -40,6 +40,14 @@ uv run poe screenshots       # screenshots/, one per platform
 
 Use `scripts/pebble.sh` instead of `pebble`, so the SDK in the repo is used.
 
+### CLion
+
+CMake is only there for code insight, waf still builds the watchface. Install the SDK and run `uv run poe build` once, for the
+generated headers. Then open the directory in CLion and enable one of the platform profiles from `CMakePresets.json` (Settings,
+Build, Execution, Deployment, CMake).
+
+The defines of each platform are copied from waf into `cmake/pebble-definitions.cmake`: update them with the SDK.
+
 ### Checks
 
 ```bash
