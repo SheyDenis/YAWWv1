@@ -46,6 +46,10 @@ Use `scripts/pebble.sh` instead of `pebble`, so the SDK in the repo is used.
 `g_logger.level`, which starts at `DEFAULT_LOG_LEVEL` (debug). Use them instead of `APP_LOG()`. Read the output with
 `scripts/pebble.sh logs`.
 
+### Unused variables
+
+Mark them with `MAYBE_UNUSED(name);` from `src/c/utils/attributes.h`, not with a bare `(void)` cast.
+
 ### C unit tests
 
 They need the dependencies of `conanfile.txt`, which `scripts/conan-install.sh` installs. `scripts/unittests.sh` runs it, then

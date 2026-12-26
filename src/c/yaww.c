@@ -1,4 +1,5 @@
 #include "logging.h"
+#include "utils/attributes.h"
 
 #include <pebble.h>
 #define DEBUG 0
@@ -303,7 +304,7 @@ void main_window_load(Window* window) {
 }
 
 void main_window_unload(Window* window) {
-  (void)window;
+  MAYBE_UNUSED(window);
   for (int i = DAYS_PER_WEEK - 1; i >= 0; i--) {
     text_layer_destroy(s_calendar_days_layer[i]);
   }
@@ -540,8 +541,8 @@ void update_calendar(void) {
 }
 
 void inbox_received_callback(DictionaryIterator* iterator, void* context) {
-  (void)context;
-  //	APP_LOG(APP_LOG_LEVEL_INFO, "Recieved callback.");
+  MAYBE_UNUSED(context);
+  LOG_INFO("Received callback.");
   // Read first item
   Tuple* tuple = dict_read_first(iterator);
   if (tuple->key == KEY_TIMEOUT) {
@@ -622,9 +623,9 @@ void inbox_received_callback(DictionaryIterator* iterator, void* context) {
 }
 
 void inbox_dropped_callback(AppMessageResult reason, void* context) {
-  (void)reason;
-  (void)context;
-  //	APP_LOG(APP_LOG_LEVEL_ERROR, "Message dropped!");
+  MAYBE_UNUSED(reason);
+  MAYBE_UNUSED(context);
+  LOG_ERROR("Message dropped!");
   data[KEY_FAILED_COUNT]++;
   if (data[KEY_FAILED_COUNT] <= MAX_RETRIES) {
     update_weather();
@@ -632,10 +633,10 @@ void inbox_dropped_callback(AppMessageResult reason, void* context) {
 }
 
 void outbox_failed_callback(DictionaryIterator* iterator, AppMessageResult reason, void* context) {
-  (void)iterator;
-  (void)reason;
-  (void)context;
-  //	APP_LOG(APP_LOG_LEVEL_ERROR, "Outbox send failed!");
+  MAYBE_UNUSED(iterator);
+  MAYBE_UNUSED(reason);
+  MAYBE_UNUSED(context);
+  LOG_ERROR("Outbox send failed!");
   data[KEY_FAILED_COUNT]++;
   if (data[KEY_FAILED_COUNT] <= MAX_RETRIES) {
     update_weather();
@@ -657,8 +658,9 @@ void outbox_failed_callback(DictionaryIterator* iterator, AppMessageResult reaso
 }
 
 void outbox_sent_callback(DictionaryIterator* iterator, void* context) {
-  (void)iterator;
-  (void)context;
+  MAYBE_UNUSED(iterator);
+  MAYBE_UNUSED(context);
+  LOG_INFO("Outbox send success!");
   //	s_fail_retry = 0;
   //	APP_LOG(APP_LOG_LEVEL_INFO, "Outbox send success!");
 }
