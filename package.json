@@ -1,7 +1,7 @@
 {
   "name": "yawwv2",
   "author": "SheyDenis",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "typecheck": "tsc -p ."
