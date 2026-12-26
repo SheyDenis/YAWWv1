@@ -22,3 +22,4 @@ IncludeCategories:
   - Regex: '.*'
     Priority: 3
 SeparateDefinitionBlocks: Always
+InsertBraces: true
