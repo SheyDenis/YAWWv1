@@ -28,3 +28,11 @@ TARGET_INCLUDE_DIRECTORIES(test_units PRIVATE "${PROJECT_SOURCE_DIR}/src/c")
 SET_COMPILER_WARNING_FLAGS(TARGET test_units)
 TARGET_LINK_LIBRARIES(test_units PRIVATE cmocka::cmocka)
 ADD_TEST(NAME test_units COMMAND test_units)
+
+ADD_EXECUTABLE(test_settings test_settings.c "${PROJECT_SOURCE_DIR}/src/c/settings.c"
+               "${PROJECT_SOURCE_DIR}/src/c/units.c")
+SET_CMAKE_TARGET_PROPERTIES(TARGET test_settings)
+TARGET_INCLUDE_DIRECTORIES(test_settings PRIVATE "${PROJECT_SOURCE_DIR}/src/c")
+SET_COMPILER_WARNING_FLAGS(TARGET test_settings)
+TARGET_LINK_LIBRARIES(test_settings PRIVATE cmocka::cmocka)
+ADD_TEST(NAME test_settings COMMAND test_settings)

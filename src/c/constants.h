@@ -24,4 +24,39 @@
 #define DEFAULT_WIND_UNIT WIND_UNIT_METERS_PER_SECOND
 #endif
 
+/** The OpenWeatherMap API key: a placeholder, never commit a real one. */
+#ifndef DEFAULT_OPEN_WEATHER_MAP_API_KEY
+#define DEFAULT_OPEN_WEATHER_MAP_API_KEY "YOURKEYHERE"
+#endif
+
+/** The calendar's first day, an enum FirstDayOfWeek. */
+#ifndef DEFAULT_FIRST_DAY_OF_WEEK
+#define DEFAULT_FIRST_DAY_OF_WEEK FIRST_DAY_OF_WEEK_SUNDAY
+#endif
+
+/** Vibrate when Bluetooth connects. */
+#ifndef DEFAULT_VIBRATE_ON_CONNECT
+#define DEFAULT_VIBRATE_ON_CONNECT true
+#endif
+
+/** Vibrate when Bluetooth disconnects. */
+#ifndef DEFAULT_VIBRATE_ON_DISCONNECT
+#define DEFAULT_VIBRATE_ON_DISCONNECT true
+#endif
+
+/** Vibrate when fetching the weather fails. */
+#ifndef DEFAULT_VIBRATE_ON_ERROR
+#define DEFAULT_VIBRATE_ON_ERROR false
+#endif
+
+/** Vibrate every this many minutes, 0 to never. */
+#ifndef DEFAULT_VIBRATE_CHIME_INTERVAL
+#define DEFAULT_VIBRATE_CHIME_INTERVAL 0
+#endif
+
+/** How often to update the weather, in minutes. */
+#ifndef DEFAULT_WEATHER_UPDATE_INTERVAL
+#define DEFAULT_WEATHER_UPDATE_INTERVAL 30
+#endif
+
 #endif  // YAWW_CONSTANTS_H_
