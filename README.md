@@ -2,7 +2,15 @@
 YAWW Pebble watchface: time, date, a two week calendar, battery and Bluetooth status, and the local weather. Runs on the
 rectangular watches (aplite, basalt, diorite, emery, flint).
 
-[Original version in the Pebble Appstore](https://apps.repebble.com/yawwc_56250097851cda8fa100005e)
+The [old app in the Pebble Appstore](https://apps.repebble.com/yawwc_56250097851cda8fa100005e) is the version from before the
+Pebble shutdown. I lost access to its developer account. Its code is at
+[`a3aaee6`](https://github.com/SheyDenis/YAWW/tree/a3aaee6dcea24055e2a88f683d2c1c6dfe3dad33), the last commit before the changes.
+
+This repo will be refactored again once a Pebble SDK with CMake support is released. See the
+[docs](https://github.com/coredevices/PebbleOS/blob/main/docs/sdk/app_build.md), the
+[SDK commit](https://github.com/coredevices/PebbleOS/commit/f007619de9208dc564397ef912908c1fc19bdec4), and the pebble-tool
+[commit](https://github.com/coredevices/pebble-tool/commit/5839660d6e607157d810c08e8c9e8603b5cd3d47) and
+[5.2.0 release](https://github.com/coredevices/pebble-tool/releases/tag/v5.2.0).
 
 ## Known issues
 
