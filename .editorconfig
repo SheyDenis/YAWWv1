@@ -1,0 +1,21 @@
+# C and JS are left to clang-format and biome.
+root = true
+
+[{*.json,*.jsonc,*.md,*.py,*.sh,*.bash,*.zsh,*.toml,*.yaml,*.yml,.clang-format,wscript}]
+charset = utf-8
+end_of_line = lf
+indent_size = 4
+indent_style = space
+insert_final_newline = true
+max_line_length = 140
+tab_width = 4
+
+[{*.bash,*.sh,*.zsh}]
+indent_size = 2
+tab_width = 2
+
+[{*.json,*.jsonc}]
+indent_size = 2
+
+[{*.yaml,*.yml}]
+indent_size = 2

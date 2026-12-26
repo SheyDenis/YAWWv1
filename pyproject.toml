@@ -1,0 +1,64 @@
+[project]
+name = "yawwv2"
+# Copied from package.json by `scripts/get_project_version.py --sync`, don't edit it here.
+version = "1.5.0"
+# The Pebble SDK tools don't support Python 3.14 yet.
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "pebble-tool>=5.5.1",
+]
+
+[dependency-groups]
+dev = [
+    "clang-format>=23.1.5",
+    "mypy",
+    "poethepoet>=0.49.0",
+    "pre-commit>=4.7.0",
+    "ruff>=0.17.8",
+    "shellcheck-py>=0.11.0.1",
+    "shfmt-py>=4.3.0",
+    "xenon",
+]
+
+[tool.poe.tasks.build]
+help = "Build build/YAWWv1.pbw for all platforms"
+cmd = "scripts/pebble.sh build"
+
+[tool.poe.tasks.run]
+help = "Run the watchface in an emulator, streaming its logs: poe run [platform]"
+cmd = "scripts/pebble.sh install --emulator ${platform} --logs"
+args = [{ name = "platform", positional = true, default = "basalt" }]
+
+[tool.poe.tasks.screenshots]
+help = "Take a screenshot of the build on each platform's emulator, into screenshots/"
+cmd = "scripts/pebble.sh screenshot --all-platforms --no-open"
+
+[tool.poe.tasks.check]
+help = "Run all the lint, format and type checks. Fixes files in place where it can"
+cmd = "pre-commit run --all-files"
+
+[tool.poe.tasks.format]
+help = "Format the C, JS, JSON, Python and shell files"
+sequence = [
+    { cmd = "find src -name '*.[ch]' -exec clang-format -i {} +" },
+    { cmd = "npx biome format --write" },
+    { cmd = "shfmt -i 2 -w scripts" },
+    { cmd = "ruff format" },
+]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+# Not included in strict mode.
+warn_unreachable = true
+
+[tool.poe.tasks.check-python]
+help = "Run the Python lint, format, type and complexity checks, without changing anything"
+sequence = [
+    { cmd = "ruff check ." },
+    { cmd = "ruff format --diff ." },
+    { cmd = "mypy scripts" },
+    { cmd = "xenon --max-absolute B --max-modules B --max-average B scripts wscript" },
+]
+# Run all the checks even if one of them fails.
+ignore_fail = "return_non_zero"

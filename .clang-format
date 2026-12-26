@@ -1,0 +1,24 @@
+# `Language: C` needs clang-format 21+.
+Language: C
+BasedOnStyle: Google
+
+AllowShortFunctionsOnASingleLine: Empty
+BinPackArguments: false
+BinPackParameters: false
+ColumnLimit: 140
+DerivePointerAlignment: false
+EnumTrailingComma: Insert
+IndentCaseLabels: true
+LineEnding: LF
+PointerAlignment: Left
+SortIncludes: CaseInsensitive
+# Regroup puts a blank line after a source's own header, and between the groups below.
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^".*'
+    Priority: 1
+  - Regex: '^<pebble(\.h>|/)'
+    Priority: 2
+  - Regex: '.*'
+    Priority: 3
+SeparateDefinitionBlocks: Always

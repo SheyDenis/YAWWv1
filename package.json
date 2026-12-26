@@ -1,0 +1,50 @@
+{
+  "name": "yawwv2",
+  "author": "SheyDenis",
+  "version": "1.5.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "keywords": [
+    "pebble-app"
+  ],
+  "pebble": {
+    "manifestVersion": 1,
+    "sdkVersion": "3",
+    "targetPlatforms": [
+      "aplite",
+      "basalt",
+      "diorite",
+      "emery",
+      "flint"
+    ],
+    "enableMultiJS": true,
+    "capabilities": [
+      "location"
+    ],
+    "projectType": "native",
+    "displayName": "Yet Another Weather Watchface V2",
+    "uuid": "0c86ecd4-c626-4af2-b04f-6512a2d0a439",
+    "watchapp": {
+      "watchface": true
+    },
+    "messageKeys": {
+      "KEY_CLOUDS": 7,
+      "KEY_CONDITION": 10,
+      "KEY_HUMIDITY": 6,
+      "KEY_MAX": 3,
+      "KEY_MIN": 4,
+      "KEY_SUNRISE": 0,
+      "KEY_SUNSET": 1,
+      "KEY_TEMPERATURE": 2,
+      "KEY_TIMEOUT": 99,
+      "KEY_WIND": 5
+    }
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/pebblekitjs": "4.0.33",
+    "typescript": "7.1.2"
+  }
+}

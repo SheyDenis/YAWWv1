@@ -1,0 +1,25 @@
+# build
+screenshots/
+build/
+cmake-build-*/
+
+# dev env
+.env
+.lock-waf*
+.pebble/
+.venv/
+CMakeUserPresets.json
+node_modules/
+
+# IDE
+.idea/
+
+# LLM
+
+.claude/plans/
+.claude/settings.local.json
+CLAUDE.local.md
+
+# misc
+
+# tmp

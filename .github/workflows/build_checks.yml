@@ -1,0 +1,40 @@
+name: BuildChecks
+
+on:
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check Versions Are In Sync
+        run: python3 scripts/get_project_version.py --check
+      - name: Check Tag Is New
+        # The separate assignment fails the step if the script fails.
+        run: |
+          version="$(python3 scripts/get_project_version.py)"
+          [[ -z $(git tag -l "${version}") ]]
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install Dependencies and SDK
+        run: scripts/install-sdk.sh
+      - name: Run Python Checks
+        run: uv run poe check-python
+      - name: Run Checks
+        run: uv run pre-commit run --all-files --show-diff-on-failure
+      - name: Build
+        run: uv run poe build
