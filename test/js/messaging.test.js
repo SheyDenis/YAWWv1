@@ -8,5 +8,9 @@ test("sends the dictionary and logs the outcome", () => {
   assert.deepEqual(env.sent[0].dictionary, { KEY_MAX: 1 });
   env.sent[0].success({});
   env.sent[0].failure({});
-  assert.deepEqual(env.logs, ["[INFO] Sent forecast to Pebble", "[ERROR] Error sending forecast to Pebble!"]);
+  assert.deepEqual(env.logs, [
+    '[DEBUG] Sending forecast: {"KEY_MAX":1}',
+    "[INFO] Sent forecast to Pebble",
+    "[ERROR] Error sending forecast to Pebble!"
+  ]);
 });

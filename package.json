@@ -31,16 +31,20 @@
       "watchface": true
     },
     "messageKeys": {
+      "KEY_API_KEY": 11,
       "KEY_CLOUDS": 7,
       "KEY_CONDITION": 10,
       "KEY_HUMIDITY": 6,
+      "KEY_LOG_LEVEL": 14,
       "KEY_MAX": 3,
       "KEY_MIN": 4,
       "KEY_SUNRISE": 0,
       "KEY_SUNSET": 1,
       "KEY_TEMPERATURE": 2,
+      "KEY_TEMPERATURE_UNIT": 12,
       "KEY_TIMEOUT": 99,
-      "KEY_WIND": 5
+      "KEY_WIND": 5,
+      "KEY_WIND_UNIT": 13
     }
   },
   "devDependencies": {

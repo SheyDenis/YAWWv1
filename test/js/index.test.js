@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { load, locate, weather } = require("./helpers");
+const { SETTINGS, load, locate, weather } = require("./helpers");
 
 test("loading registers the two listeners and does nothing else", () => {
   const env = load();
@@ -61,4 +61,22 @@ test("each request that times out sends KEY_TIMEOUT 1", () => {
     assert.deepEqual(env.sent.at(-1)?.dictionary, { KEY_TIMEOUT: 1 });
   }
   assert.equal(env.sent.length, 2);
+});
+
+test("the API key is masked in the logs, whether named or numbered", () => {
+  const env = locate(0, Object.assign({ 11: SETTINGS.KEY_API_KEY }, SETTINGS));
+  env.current.respond(weather());
+  const logs = env.logs.join("\n");
+  assert.ok(!logs.includes(SETTINGS.KEY_API_KEY));
+  assert.match(logs, /AppMessage received: .*"KEY_API_KEY":"\*{4}"/);
+  assert.match(logs, /Sending current weather: .*"KEY_TEMPERATURE":11/);
+});
+
+test("the watch's log level is applied, and an unknown one is reported", () => {
+  const quiet = load();
+  quiet.listeners.appmessage({ payload: { ...SETTINGS, KEY_LOG_LEVEL: "ERROR" } });
+  assert.deepEqual(quiet.logs, []);
+  const unknown = load();
+  unknown.listeners.appmessage({ payload: { ...SETTINGS, KEY_LOG_LEVEL: "LOUD" } });
+  assert.equal(unknown.logs[0], "[WARN] Unknown log level: LOUD");
 });

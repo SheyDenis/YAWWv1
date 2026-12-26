@@ -5,11 +5,6 @@ const weather = require("./weather");
 
 const LOCATION_OPTIONS = { maximumAge: 10000, timeout: 15000 };
 
-/** @param {GeolocationPosition} pos */
-function locationSuccess(pos) {
-  weather.update(pos.coords);
-}
-
 function locationError() {
   log.error("Error requesting location!");
   // KEY_TIMEOUT 0 is the location failure, 1 an HTTP timeout: the watch treats both the same.
@@ -17,9 +12,16 @@ function locationError() {
 }
 
 // Listen for when an AppMessage is received
-Pebble.addEventListener("appmessage", () => {
-  log.debug("AppMessage received!");
-  navigator.geolocation.getCurrentPosition(locationSuccess, locationError, LOCATION_OPTIONS);
+Pebble.addEventListener("appmessage", (event) => {
+  const settings = /** @type {import("./weather").Settings} */ (event.payload || {});
+  const level = settings.KEY_LOG_LEVEL;
+  if (log.isLevel(level)) {
+    log.setLevel(level);
+  } else {
+    log.warn(`Unknown log level: ${level}`);
+  }
+  log.debug(`AppMessage received: ${messaging.stringify(settings)}`);
+  navigator.geolocation.getCurrentPosition((pos) => weather.update(pos.coords, settings), locationError, LOCATION_OPTIONS);
 });
 
 // Listen for when the watchface is opened

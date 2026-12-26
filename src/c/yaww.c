@@ -13,6 +13,10 @@
 #define KEY_HUMIDITY 6
 #define KEY_CLOUDS 7
 #define KEY_CONDITION 10
+#define KEY_API_KEY 11
+#define KEY_TEMPERATURE_UNIT 12
+#define KEY_WIND_UNIT 13
+#define KEY_LOG_LEVEL 14
 #define KEY_WUPDATED_TIME_STRING 20
 #define KEY_CONNECTION_STATUS 21
 #define KEY_DATA 30
@@ -28,7 +32,7 @@ enum {
   SUN_TIME_BUFFER_SIZE = 8,
   SUN_TIMES_BUFFER_SIZE = 16,
   DATE_BUFFER_SIZE = 18,
-  WHC_BUFFER_SIZE = 20,
+  WHC_BUFFER_SIZE = 24,
   HIGH_LOW_BUFFER_SIZE = 26,
   CONDITION_BUFFER_SIZE = 15,
   CALENDAR_BUFFER_SIZE = 9,
@@ -39,13 +43,6 @@ enum {
   // app_log() truncates long messages
   LOG_CHUNK_SIZE = 80,
 };
-
-static double const FAHRENHEIT_PER_CELSIUS = 1.8;
-static double const FAHRENHEIT_OFFSET = 32;
-static double const KMH_PER_MS = 3.6;
-static double const MILES_PER_KM = 0.62137;
-static double const FEET_REMAINDER_INCHES = 3.37;  // A meter is 3 feet and 3.37 inches
-static double const INCHES_PER_FOOT = 12;
 
 static Window* s_main_window;                            // Main window
 static TextLayer* s_bt_status_layer;                     // BT status layer
@@ -82,10 +79,6 @@ struct WeatherData {
   long updated_time;
 };
 static struct WeatherData s_weather = {.failed_count = 1};
-
-// "Settings"
-int TEMPERATURE_C = 1;  // Show temperature in celsius
-int WIND_S = 0;         // Wind speed , 0 - m/s, 1 - k/h , 2 - f/s , 4 - m/h
 
 void update_bt_status(bool status);  // Update bluetooth connection status
 bool check_bt_status(void);          // Checks wheter we have a connection via update_bt_status and returns the status
@@ -126,6 +119,25 @@ static void log_settings(void) {
   for (size_t i = 0; i < strlen(dump); i += LOG_CHUNK_SIZE) {
     LOG_DEBUG("%.*s", LOG_CHUNK_SIZE, dump + i);
   }
+}
+
+// Takes a copy of the iterator, so the caller's read position stays put.
+static void log_message(char const* label, DictionaryIterator iterator) {
+  for (Tuple* tuple = dict_read_first(&iterator); tuple != NULL; tuple = dict_read_next(&iterator)) {
+    if (tuple->type != TUPLE_CSTRING) {
+      LOG_DEBUG("%s: %d = %d", label, (int)tuple->key, (int)tuple->value->int32);
+      continue;
+    }
+    char const* value = tuple->key == KEY_API_KEY ? mask_api_key(tuple->value->cstring) : tuple->value->cstring;
+    LOG_DEBUG("%s: %d = %s", label, (int)tuple->key, value);
+  }
+}
+
+static void build_weather_request(DictionaryIterator* iterator) {
+  dict_write_cstring(iterator, KEY_API_KEY, g_settings.api_key);
+  dict_write_cstring(iterator, KEY_TEMPERATURE_UNIT, temperature_unit_to_string(g_settings.temperature_unit));
+  dict_write_cstring(iterator, KEY_WIND_UNIT, wind_unit_to_string(g_settings.wind_unit));
+  dict_write_cstring(iterator, KEY_LOG_LEVEL, log_level_to_string(g_logger.log_level()));
 }
 
 static void init(void) {
@@ -292,7 +304,7 @@ void main_window_load(Window* window) {
   layer_add_child(window_get_root_layer(window), text_layer_get_layer(s_high_low_layer));
 
   // whc layer
-  s_whc_layer = text_layer_create(GRect(100, 65, 44, 45));
+  s_whc_layer = text_layer_create(GRect(96, 65, 48, 45));
   text_layer_set_background_color(s_whc_layer, GColorClear);
   text_layer_set_text_color(s_whc_layer, GColorWhite);
   text_layer_set_font(s_whc_layer, fonts_get_system_font(FONT_KEY_GOTHIC_14));
@@ -431,60 +443,40 @@ void update_date(void) {
 
 void update_weather(void) {
   DictionaryIterator* iter;
-  app_message_outbox_begin(&iter);
-  dict_write_uint8(iter, 0, 0);
+  AppMessageResult const result = app_message_outbox_begin(&iter);
+  if (result != APP_MSG_OK) {
+    LOG_ERROR("Outbox begin failed: %d", (int)result);
+    return;
+  }
+  build_weather_request(iter);
+  DictionaryIterator written = *iter;
+  dict_write_end(&written);
+  log_message("Sending", written);
   app_message_outbox_send();
 }
 
+// shortcut: cached weather keeps the units it was fetched in until the next update. Store them once they can change at run time.
 void update_temperature(int temp) {
   static char buffer_temperature[] = "°°°°°";
-  if (TEMPERATURE_C == 0) {
-    temp = (int)((temp * FAHRENHEIT_PER_CELSIUS) + FAHRENHEIT_OFFSET);
-  }
   if (temp < 0) {
     text_layer_set_font(s_temperature_layer, fonts_get_system_font(FONT_KEY_GOTHIC_28));
   } else {
     text_layer_set_font(s_temperature_layer, fonts_get_system_font(FONT_KEY_GOTHIC_28_BOLD));
   }
-  snprintf(buffer_temperature, sizeof(buffer_temperature), "%d°", temp);
+  snprintf(buffer_temperature, sizeof(buffer_temperature), "%d%s", temp, temperature_unit_to_display(g_settings.temperature_unit));
   text_layer_set_text(s_temperature_layer, buffer_temperature);
 }
 
 void update_high_low(int high, int low) {
-  if (TEMPERATURE_C == 0) {
-    high = (int)((high * FAHRENHEIT_PER_CELSIUS) + FAHRENHEIT_OFFSET);
-    low = (int)((low * FAHRENHEIT_PER_CELSIUS) + FAHRENHEIT_OFFSET);
-  }
+  char const* unit = temperature_unit_to_display(g_settings.temperature_unit);
   static char buffer_high_low[HIGH_LOW_BUFFER_SIZE] = "max: °°°\nmin: °°°";
-  snprintf(buffer_high_low, sizeof(buffer_high_low), "max:%d°\nmin:%d°", high, low);
+  snprintf(buffer_high_low, sizeof(buffer_high_low), "max:%d%s\nmin:%d%s", high, unit, low, unit);
   text_layer_set_text(s_high_low_layer, buffer_high_low);
 }
 
 void update_whc(int wind, int humidity, int clouds) {
   static char buffer_whc[WHC_BUFFER_SIZE];
-  switch (WIND_S) {
-    case 0:  // m/s - meters/second
-      snprintf(buffer_whc, sizeof(buffer_whc), "%dm/s\nh:%d%%\nc:%d%%", wind, humidity, clouds);
-      break;
-
-    case 1:  // k/h - kilometer/hour
-      snprintf(buffer_whc, sizeof(buffer_whc), "%dk/s\nh:%d%%\nc:%d%%", (int)(wind * KMH_PER_MS), humidity, clouds);
-      break;
-    case 2:  // f/s - feet/second
-      snprintf(buffer_whc,
-               sizeof(buffer_whc),
-               "%df/s\nh:%d%%\nc:%d%%",
-               (int)((3 * wind) + ((FEET_REMAINDER_INCHES * wind) / INCHES_PER_FOOT)),
-               humidity,
-               clouds);
-      break;
-    case 3:  // m/h - mile/hour
-      snprintf(buffer_whc, sizeof(buffer_whc), "%dm/s\nh:%d%%\nc:%d%%", (int)(wind * KMH_PER_MS * MILES_PER_KM), humidity, clouds);
-      break;
-    default:  // Shouldn't happen but just in case
-      snprintf(buffer_whc, sizeof(buffer_whc), "%dm/s\nh:%d%%\nc:%d%%", wind, humidity, clouds);
-      break;
-  }
+  snprintf(buffer_whc, sizeof(buffer_whc), "%d%s\nh:%d%%\nc:%d%%", wind, wind_unit_to_display(g_settings.wind_unit), humidity, clouds);
   text_layer_set_text(s_whc_layer, buffer_whc);
 }
 
@@ -558,6 +550,7 @@ void update_calendar(void) {
 void inbox_received_callback(DictionaryIterator* iterator, void* context) {
   MAYBE_UNUSED(context);
   LOG_INFO("Received callback.");
+  log_message("Received", *iterator);
   if (g_settings.first_day_of_week == FIRST_DAY_OF_WEEK_MONDAY) {
     LOG_WARNING("Monday as the first day is not supported yet, using Sunday");
   }

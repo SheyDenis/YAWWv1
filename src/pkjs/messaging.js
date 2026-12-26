@@ -6,10 +6,10 @@ const log = require("./log");
  * @typedef {object} WatchMessage
  * @property {number} [KEY_SUNRISE] Local time, in seconds.
  * @property {number} [KEY_SUNSET] Local time, in seconds.
- * @property {number} [KEY_TEMPERATURE] Celsius.
- * @property {number} [KEY_MAX] Celsius.
- * @property {number} [KEY_MIN] Celsius.
- * @property {number} [KEY_WIND] Meters per second.
+ * @property {number} [KEY_TEMPERATURE] In the unit the watch asked for.
+ * @property {number} [KEY_MAX] In the unit the watch asked for.
+ * @property {number} [KEY_MIN] In the unit the watch asked for.
+ * @property {number} [KEY_WIND] In the unit the watch asked for.
  * @property {number} [KEY_HUMIDITY] Percent.
  * @property {number} [KEY_CLOUDS] Percent.
  * @property {string} [KEY_CONDITION]
@@ -17,11 +17,20 @@ const log = require("./log");
  */
 
 /**
- * Sends a message to the watch and logs the outcome.
+ * A message as JSON for the log, with the API key masked. Some phones also name a key by its number, 11.
+ * @param {object} dictionary
+ */
+function stringify(dictionary) {
+  return JSON.stringify(dictionary, (key, value) => (key === "KEY_API_KEY" || key === "11" ? value && "****" : value));
+}
+
+/**
+ * Sends a message to the watch and logs it and the outcome.
  * @param {WatchMessage} dictionary
  * @param {string} label What is being sent, for the log.
  */
 function send(dictionary, label) {
+  log.debug(`Sending ${label}: ${stringify(dictionary)}`);
   Pebble.sendAppMessage(
     dictionary,
     () => {
@@ -33,4 +42,4 @@ function send(dictionary, label) {
   );
 }
 
-module.exports = { send: send };
+module.exports = { send: send, stringify: stringify };

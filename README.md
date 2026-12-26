@@ -14,7 +14,7 @@ This repo will be refactored again once a Pebble SDK with CMake support is relea
 
 ## Known issues
 
-- No weather: `src/pkjs/weather.js` has a placeholder OpenWeatherMap key (`YOURKEYHERE`), also in the released builds, so the phone logs
+- No weather: `src/c/constants.h` has a placeholder OpenWeatherMap key (`YOURKEYHERE`), also in the released builds, so the phone logs
   `HTTP status 401`. To get weather, replace it locally before building, and don't commit the key.
 - The layout is fixed at 144x168, so on emery (200x228) it only fills the top left corner.
 - The aplite screenshot can show the wrong date.
@@ -48,7 +48,7 @@ the level of `g_logger`, which starts at `DEFAULT_LOG_LEVEL` (debug, in `src/c/c
 macros instead of `APP_LOG()`. Read the output with `scripts/pebble.sh logs`.
 
 The phone code logs with `src/pkjs/log.js`: `log.error()`, `log.warn()`, `log.info()`, `log.debug()` and `log.verbose()`,
-with the same level names as the watch. It starts at debug and `log.setLevel()` changes it. Use it instead of
+with the same level names as the watch. It starts at debug and follows the watch's level from its first request. Use it instead of
 `console.log()`, and never pass it API keys, request URLs, response bodies or the location.
 
 ### Units
@@ -62,6 +62,10 @@ watchface (`*_to_display()`). The defaults, Celsius and meters per second, are i
 first day, the vibrations and the weather update interval. Their defaults are in `src/c/constants.h`, and they are not saved on
 the watch. `dump_settings_to_string()` formats them for the logs, with the key masked; the watchface logs it at startup at
 debug level. The calendar always starts on Sunday: choosing Monday only logs a warning for now.
+
+With each weather request the watch sends the phone the API key, the units and its log level. The phone converts the
+weather to those units, and both sides log their messages at debug level, with the key masked. The key is the
+`DEFAULT_OPEN_WEATHER_MAP_API_KEY` of `src/c/constants.h`.
 
 ### Environment variables
 

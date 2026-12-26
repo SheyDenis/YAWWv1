@@ -128,10 +128,13 @@ function load(tzOffset = 0, entry = "index") {
   return env;
 }
 
+// The watch's request with the default settings. The key is made up.
+const SETTINGS = { KEY_API_KEY: "mock-api-key", KEY_TEMPERATURE_UNIT: "C", KEY_WIND_UNIT: "METERS_PER_SECOND", KEY_LOG_LEVEL: "DEBUG" };
+
 // Runs the flow from the watch's message up to the two pending HTTP requests.
-function locate(tzOffset = 0) {
+function locate(tzOffset = 0, payload = SETTINGS) {
   const env = load(tzOffset);
-  env.listeners.appmessage({});
+  env.listeners.appmessage({ payload });
   env.locationRequests[0].success({ coords: COORDS });
   const [current, forecast] = env.requests;
   return { ...env, current, forecast };
@@ -149,4 +152,4 @@ function weather(overrides) {
   };
 }
 
-module.exports = { COORDS, load, locate, weather };
+module.exports = { COORDS, SETTINGS, load, locate, weather };
