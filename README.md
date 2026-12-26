@@ -1,11 +1,20 @@
 # YAWWv1
-YAWWv1 Pebble watchface
+YAWWv1 Pebble watchface: time, date, a two week calendar, battery and Bluetooth status, and the local weather. Runs on the
+rectangular watches (aplite, basalt, diorite, emery, flint).
 
-https://apps.getpebble.com/en_US/application/56250097851cda8fa100005e
+[Pebble Appstore](https://apps.repebble.com/yawwc_56250097851cda8fa100005e)
+
+## Known issues
+
+- No weather: `src/pkjs/index.js` has a placeholder OpenWeatherMap key (`YOURKEYHERE`), also in the released builds, so the phone logs
+  `TypeError`s. To get weather, replace it locally before building, and don't commit the key.
+- The layout is fixed at 144x168, so on emery (200x228) it only fills the top left corner.
+- The aplite screenshot can show the wrong date.
 
 ## Development
 
-Requirements: [uv](https://docs.astral.sh/uv/) and Node.js.
+Requirements: [uv](https://docs.astral.sh/uv/) and Node.js. The emulator also needs SDL2, GLib, pixman, zlib and sndio, see the
+[Pebble SDK docs](https://developer.repebble.com/sdk/).
 
 ```bash
 scripts/install-sdk.sh       # pebble-tool into .venv/, the Pebble SDK into .pebble/
