@@ -1,4 +1,69 @@
-# YAWWv1
-YAWWv1 Pebble watchface
+# Yet Another Weather Watchface V2
+YAWWv2 Pebble watchface: time, date, a two week calendar, battery and Bluetooth status, and the local weather. Runs on the
+rectangular watches (aplite, basalt, diorite, emery, flint).
 
-https://apps.getpebble.com/en_US/application/56250097851cda8fa100005e
+[Original version in the Pebble Appstore](https://apps.repebble.com/yawwc_56250097851cda8fa100005e)
+
+## Known issues
+
+- No weather: `src/pkjs/index.js` has a placeholder OpenWeatherMap key (`YOURKEYHERE`), also in the released builds, so the phone logs
+  `TypeError`s. To get weather, replace it locally before building, and don't commit the key.
+- The layout is fixed at 144x168, so on emery (200x228) it only fills the top left corner.
+- The aplite screenshot can show the wrong date.
+
+## Development
+
+Requirements: [uv](https://docs.astral.sh/uv/) and Node.js. The emulator also needs SDL2, GLib, pixman, zlib and sndio, see the
+[Pebble SDK docs](https://developer.repebble.com/sdk/).
+
+```bash
+scripts/install-sdk.sh       # pebble-tool into .venv/, the Pebble SDK into .pebble/
+uv run poe build             # build/YAWWv1.pbw
+uv run poe run [platform]    # emulator: aplite, basalt (default), diorite, emery, flint
+uv run poe screenshots       # screenshots/, one per platform
+```
+
+Use `scripts/pebble.sh` instead of `pebble`, so the SDK in the repo is used.
+
+### Checks
+
+```bash
+uv run poe check     # all the pre-commit hooks on all files; fixes files in place where it can
+uv run poe check-python    # ruff, mypy and xenon, without changing anything
+uv run poe format    # formatters only
+```
+
+ruff (`ruff.toml`) and xenon cover the Python files, including `wscript`. mypy checks `scripts/`.
+
+The version lives in `package.json`, and pull requests fail if the other places don't match it:
+
+```bash
+python3 scripts/get_project_version.py           # print it
+python3 scripts/get_project_version.py --sync    # copy it to pyproject.toml and the lock files
+python3 scripts/get_project_version.py --check   # check that they match
+```
+
+Pull requests to `master` run the checks and a build. Merging releases that version on GitHub, with the `.pbw` and a screenshot per platform.
+
+### Testing the workflows in Docker
+
+[`act`](https://nektosact.com/) runs the workflows from `.github/workflows/` in Docker (`.actrc` picks the image). On Arch:
+`sudo pacman -S act`. It needs a running Docker daemon.
+
+```bash
+act pull_request -W .github/workflows/build_checks.yml    # pull request checks
+act push -W .github/workflows/release.yml                 # release job, without publishing
+```
+
+- It runs a copy of your working tree, so uncommitted changes are included and nothing in the repo is modified.
+- The `Release` step is skipped under `act`. Don't pass a `GITHUB_TOKEN` anyway.
+- To look at the screenshots, keep the container with `--reuse`, then copy them out and remove it:
+
+```bash
+container="$(docker ps -a --filter name=act-Release --format '{{.Names}}')"
+docker cp "$container:$PWD/screenshots" /tmp/yawwv1-screenshots
+docker rm -f "$container"
+```
+
+It catches most breakage before a push: workflow errors, a setup that only works on your machine, missing packages and a failing
+headless emulator. Two things are only tested on GitHub: its runner image, which differs from `act`'s, and publishing the release.

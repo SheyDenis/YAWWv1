@@ -1,0 +1,68 @@
+# Ruff replaces isort, yapf and pylint.
+target-version = "py313"
+line-length = 140
+indent-width = 4
+# wscript is Python without the extension.
+extend-include = ["wscript"]
+extend-exclude = [".build", ".claude", ".venv"]
+
+[format]
+quote-style = "single"
+indent-style = "space"
+line-ending = "lf"
+docstring-code-format = true
+# A trailing comma keeps one item per line.
+skip-magic-trailing-comma = false
+
+[lint]
+# Preview rules are only enabled when listed by their full code.
+preview = true
+explicit-preview-rules = true
+select = [
+    "A",    # flake8-builtins
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "C90",  # mccabe
+    "D",    # pydocstyle
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "I",    # isort
+    "ISC",  # flake8-implicit-str-concat
+    "N",    # pep8-naming (has no equivalent of pylint's `good-names`; short names are not flagged)
+    "PIE",  # flake8-pie
+    "PL",   # pylint
+    "PTH",  # flake8-use-pathlib
+    "RET",  # flake8-return
+    "RUF",  # ruff
+    "SIM",  # flake8-simplify
+    "UP",   # pyupgrade
+    "W",    # pycodestyle warnings
+    # Enabled by default in pylint, but still preview rules in ruff.
+    "PLR0904",  # too-many-public-methods
+    "PLR0914",  # too-many-locals
+    "PLR0916",  # too-many-boolean-expressions
+    "PLR1702",  # too-many-nested-blocks
+]
+
+[lint.isort]
+known-first-party = ["scripts"]
+combine-as-imports = true
+
+[lint.mccabe]
+# Matches xenon's rank B.
+max-complexity = 10
+
+# pylint's default limits.
+[lint.pylint]
+max-args = 5
+max-bool-expr = 5
+max-branches = 12
+max-locals = 15
+max-nested-blocks = 5
+max-positional-args = 5
+max-public-methods = 20
+max-returns = 6
+max-statements = 50
+
+[lint.pydocstyle]
+convention = "pep257"

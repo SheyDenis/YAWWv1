@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Don't stop a release half way through.
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install Emulator Libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-2.0-0 libglib2.0-0 libpixman-1-0 zlib1g libsndio7.0
+      - name: Install Dependencies and SDK
+        run: scripts/install-sdk.sh
+      - name: Run Checks
+        env:
+          SKIP: no-commit-to-branch
+        run: uv run pre-commit run --all-files --show-diff-on-failure
+      - name: Build
+        run: uv run poe build
+      - name: Take Screenshots
+        env:
+          # The emulator opens a window through SDL: there is no display here.
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: uv run poe screenshots
+      - name: Release
+        # `act` sets ACT: a local run must never publish.
+        if: ${{ !env.ACT }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(python3 scripts/get_project_version.py)"
+          gh release create "${version}" build/*.pbw screenshots/*.png --target "${GITHUB_SHA}" --title "${version}" --generate-notes
