@@ -602,7 +602,7 @@ void inbox_received_callback(DictionaryIterator* iterator, void* context) {
         snprintf(s_condition, sizeof(s_condition), "%s", tuple->value->cstring);
         break;
       default:
-        LOG_ERROR("Key %d not recognized!", (int)tuple->key);
+        LOG_ERROR("Key [%d][type=%d] not recognized!", (int)tuple->key, (int)tuple->type);
         break;
     }
     tuple = dict_read_next(iterator);
