@@ -130,6 +130,10 @@ static void test_init_keeps_logging(void** state) {
 static void test_init_disables_logging(void** state) {
   MAYBE_UNUSED(state);
   assert_int_equal(setenv(ENV_VAR_DISABLE_LOGGING, "1", 1), 0);
+  expect_uint_value(app_log, log_level, APP_LOG_LEVEL_WARNING);
+  expect_string(app_log, src_filename, "logging.c");
+  expect_any(app_log, src_line_number);
+  expect_string(app_log, message, "Watchface logging is disabled!");
   init_logger();
   g_logger.set_log_level(LOG_LEVEL_DEBUG_VERBOSE);
   assert_int_equal(g_logger.log_level(), LOG_LEVEL_OFF);

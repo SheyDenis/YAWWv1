@@ -49,6 +49,7 @@ static void set_log_level(enum LogLevel level) {
 
 void init_logger(void) {
   if (get_env_var_bool(ENV_VAR_DISABLE_LOGGING, ENV_VAR_DISABLE_LOGGING_DEFAULT)) {
+    app_log(LOG_LEVEL_WARN, __FILE_NAME__, __LINE__, "Watchface logging is disabled!");
     set_log_level(LOG_LEVEL_OFF);
     g_log_level_locked = true;
   }

@@ -102,6 +102,7 @@ void main_window_unload(Window* window);                           // Unload win
 static void init(void) {
   // Create main Window element and assign to pointer
   init_logger();
+  LOG_INFO("Watchface started");
   s_main_window = window_create();
   window_set_background_color(s_main_window, GColorBlack);
   // Set handlers to manage the elements inside the Window
