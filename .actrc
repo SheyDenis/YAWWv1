@@ -1,0 +1,2 @@
+# `act` runs the GitHub workflows locally in Docker, see the README.
+-P ubuntu-24.04=catthehacker/ubuntu:act-24.04

@@ -37,3 +37,25 @@ ruff covers the Python files, including `wscript`.
 The version lives in `package.json`; `scripts/get_project_version.py` prints it.
 
 Pull requests to `master` run the checks and a build. Merging releases that version on GitHub, with the `.pbw` and a screenshot per platform.
+
+### Testing the workflows in Docker
+
+[`act`](https://nektosact.com/) runs the workflows from `.github/workflows/` in Docker (`.actrc` picks the image). On Arch:
+`sudo pacman -S act`. It needs a running Docker daemon.
+
+```bash
+act pull_request -W .github/workflows/build_checks.yml    # pull request checks
+act push -W .github/workflows/release.yml                 # release job, without publishing
+```
+
+- It runs a copy of your working tree, so uncommitted changes are included and nothing in the repo is modified.
+- The `Release` step is skipped under `act`. Don't pass a `GITHUB_TOKEN` anyway.
+- To look at the screenshots, keep the container with `--reuse`, then copy them out and remove it:
+
+```bash
+container="$(docker ps -a --filter name=act-Release --format '{{.Names}}')"
+docker cp "$container:$PWD/screenshots" /tmp/yawwv1-screenshots
+docker rm -f "$container"
+```
+
+It can't prove everything: GitHub's runner image differs, and publishing the release is never exercised.
