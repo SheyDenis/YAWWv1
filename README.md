@@ -32,6 +32,8 @@ uv run poe check     # all the pre-commit hooks on all files; fixes files in pla
 uv run poe format    # formatters only
 ```
 
+ruff covers the Python files, including `wscript`.
+
 The version lives in `package.json`; `scripts/get_project_version.py` prints it.
 
 Pull requests to `master` run the checks and a build. Merging releases that version on GitHub, with the `.pbw` and a screenshot per platform.

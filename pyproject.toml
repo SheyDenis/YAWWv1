@@ -13,6 +13,7 @@ dev = [
     "clang-format>=23.1.5",
     "poethepoet>=0.49.0",
     "pre-commit>=4.7.0",
+    "ruff>=0.17.8",
     "shellcheck-py>=0.11.0.1",
     "shfmt-py>=4.3.0",
 ]
@@ -35,9 +36,22 @@ help = "Run all the lint, format and type checks. Fixes files in place where it 
 cmd = "pre-commit run --all-files"
 
 [tool.poe.tasks.format]
-help = "Format the C, JS, JSON and shell files"
+help = "Format the C, JS, JSON, Python and shell files"
 sequence = [
     { cmd = "find src -name '*.[ch]' -exec clang-format -i {} +" },
     { cmd = "npx biome format --write" },
     { cmd = "shfmt -i 2 -w scripts" },
+    { cmd = "ruff format" },
 ]
+
+[tool.ruff]
+line-length = 140
+# wscript is Python without the extension.
+extend-include = ["wscript"]
+
+[tool.ruff.lint]
+extend-select = ["B", "I"]
+
+[tool.ruff.format]
+# Matches the double-quote-string-fixer hook.
+quote-style = "single"

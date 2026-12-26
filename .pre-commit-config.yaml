@@ -23,6 +23,16 @@ repos:
   # The tools come from pyproject.toml and package.json, so the hooks and `uv run poe` use the same versions.
   - repo: local
     hooks:
+      - id: ruff-check
+        name: ruff (Python lint)
+        entry: uv run --no-sync ruff check --fix
+        language: system
+        files: (\.py|^wscript)$
+      - id: ruff-format
+        name: ruff (Python format)
+        entry: uv run --no-sync ruff format
+        language: system
+        files: (\.py|^wscript)$
       - id: clang-format
         name: clang-format
         entry: uv run --no-sync clang-format -i
