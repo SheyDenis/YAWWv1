@@ -1,14 +1,19 @@
 // Listen for when an AppMessage is received
-Pebble.addEventListener("appmessage", function (e) {
+Pebble.addEventListener("appmessage", function () {
   console.log("AppMessage received!");
   getWeather();
 });
 
 // Listen for when the watchface is opened
-Pebble.addEventListener("ready", function (e) {
+Pebble.addEventListener("ready", function () {
   console.log("PebbleKit JS ready!");
 });
 
+/**
+ * @param {string} url
+ * @param {string} type HTTP method.
+ * @param {(responseText: string) => void} callback
+ */
 var xhrRequest = function (url, type, callback) {
   var xhr = new XMLHttpRequest();
   xhr.timeout = 10000;
@@ -19,10 +24,10 @@ var xhrRequest = function (url, type, callback) {
     };
     Pebble.sendAppMessage(
       dictionary,
-      function (e) {
+      function () {
         //					console.log('Error sent to Pebble successfully!');
       },
-      function (e) {
+      function () {
         console.log("Error sending error to Pebble!");
       }
     );
@@ -34,6 +39,7 @@ var xhrRequest = function (url, type, callback) {
   xhr.send(null);
 };
 
+/** @param {GeolocationPosition} pos */
 function locationSuccess(pos) {
   // Construct URL
   // Remember to change APPID
@@ -105,10 +111,10 @@ function locationSuccess(pos) {
     // Send to Pebble
     Pebble.sendAppMessage(
       dictionary,
-      function (e) {
+      function () {
         console.log("Weather info sent to Pebble successfully!");
       },
-      function (e) {
+      function () {
         console.log("Error sending weather info to Pebble!");
       }
     );
@@ -126,17 +132,17 @@ function locationSuccess(pos) {
     //			console.log('Min is ' + mintemp);
     Pebble.sendAppMessage(
       dictionary,
-      function (e) {
+      function () {
         console.log("Weather info sent to Pebble successfully!");
       },
-      function (e) {
+      function () {
         console.log("Error sending weather info to Pebble!");
       }
     );
   });
 }
 
-function locationError(err) {
+function locationError() {
   console.log("Error requesting location!");
   // This is being treated the same as timeout error so this will just stay named like this
   var dictionary = {
@@ -144,10 +150,10 @@ function locationError(err) {
   };
   Pebble.sendAppMessage(
     dictionary,
-    function (e) {
+    function () {
       console.log("Error sent to Pebble successfully!");
     },
-    function (e) {
+    function () {
       console.log("Error sending error to Pebble!");
     }
   );
