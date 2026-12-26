@@ -14,4 +14,14 @@
 #define DEFAULT_LOG_LEVEL LOG_LEVEL_DEBUG
 #endif
 
+/** The unit temperatures are shown in, an enum TemperatureUnit. */
+#ifndef DEFAULT_TEMPERATURE_UNIT
+#define DEFAULT_TEMPERATURE_UNIT TEMPERATURE_UNIT_CELSIUS
+#endif
+
+/** The unit wind speeds are shown in, an enum WindUnit. */
+#ifndef DEFAULT_WIND_UNIT
+#define DEFAULT_WIND_UNIT WIND_UNIT_METERS_PER_SECOND
+#endif
+
 #endif  // YAWW_CONSTANTS_H_

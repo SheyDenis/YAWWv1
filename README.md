@@ -47,6 +47,11 @@ the level of `g_logger`, which starts at `DEFAULT_LOG_LEVEL` (debug, in `src/c/c
 `g_logger.set_log_level()`. `init_logger()` turns logging off if the `DISABLE_LOGGING` environment variable is true. Use the
 macros instead of `APP_LOG()`. Read the output with `scripts/pebble.sh logs`.
 
+### Units
+
+`src/c/units.h` has the temperature and wind units, each with a name for the logs (`*_to_string()`) and a short label for the
+watchface (`*_to_display()`). The defaults, Celsius and meters per second, are in `src/c/constants.h`.
+
 ### Environment variables
 
 `src/c/utils/env-vars.h` reads them with a default: `has_env_var()`, `get_env_var_bool()` and `get_env_var_str()`. The names are
@@ -103,7 +108,7 @@ The tests in `test/js/` cover `src/pkjs/` with Node's built-in test runner. The 
 they need no SDK, emulator or network.
 
 The [cmocka](https://cmocka.org/) tests in `unittests/` cover the C sources that don't depend on the watch, currently the
-logger and the environment variables. `scripts/unittests.sh` (part of `poe test`) gets the dependencies of `conanfile.txt` with [Conan](https://conan.io/)
+logger, the environment variables and the units. `scripts/unittests.sh` (part of `poe test`) gets the dependencies of `conanfile.txt` with [Conan](https://conan.io/)
 (`scripts/conan-install.sh`), then builds and runs the tests on
 the host, with `unittests/fakes/pebble.h` in place of the SDK's header. They use the `unittests` preset, which turns on
 `BUILD_TESTING`; CLion can use it too, after the script ran once. Everything goes into `build/`, including Conan's home
