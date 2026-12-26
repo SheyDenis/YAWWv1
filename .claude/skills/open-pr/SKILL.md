@@ -23,7 +23,7 @@ gh pr list --head "$(git branch --show-current)" --state open --json number,titl
 
 ## 2. Bump the version
 
-ALWAYS bump the `version` in `package.json` before opening a PR. The `version` in `pyproject.toml` is an unused placeholder, leave it.
+ALWAYS bump the `version` in `package.json` before opening a PR.
 
 Compare the version on the branch with the one on `master`:
 
@@ -40,13 +40,14 @@ Otherwise, raise the version above the one on `master`, to a version that has no
 - **Patch** (`1.5.0` -> `1.5.1`): config, CI, docs and other changes that don't reach the watch.
 - **Minor** (`1.5.1` -> `1.6.0`): anything that changes the watchface. The watch only sees `major.minor`, so a new store release needs at least this.
 
-A version or bump level given by the user takes precedence. If you can't tell which level fits, ask. Then run, which updates `package.json` and `package-lock.json`:
+A version or bump level given by the user takes precedence. If you can't tell which level fits, ask. Then run:
 
 ```bash
 npm version <version> --no-git-tag-version
+python3 scripts/get_project_version.py --sync
 ```
 
-Commit both files on the branch.
+Commit `package.json`, `package-lock.json`, `pyproject.toml` and `uv.lock` on the branch.
 
 ## 3. Run the checks
 

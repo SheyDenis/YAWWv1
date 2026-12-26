@@ -34,7 +34,13 @@ uv run poe format    # formatters only
 
 ruff covers the Python files, including `wscript`.
 
-The version lives in `package.json`; `scripts/get_project_version.py` prints it.
+The version lives in `package.json`, and pull requests fail if the other places don't match it:
+
+```bash
+python3 scripts/get_project_version.py           # print it
+python3 scripts/get_project_version.py --sync    # copy it to pyproject.toml and the lock files
+python3 scripts/get_project_version.py --check   # check that they match
+```
 
 Pull requests to `master` run the checks and a build. Merging releases that version on GitHub, with the `.pbw` and a screenshot per platform.
 
@@ -58,4 +64,5 @@ docker cp "$container:$PWD/screenshots" /tmp/yawwv1-screenshots
 docker rm -f "$container"
 ```
 
-It can't prove everything: GitHub's runner image differs, and publishing the release is never exercised.
+It catches most breakage before a push: workflow errors, a setup that only works on your machine, missing packages and a failing
+headless emulator. Two things are only tested on GitHub: its runner image, which differs from `act`'s, and publishing the release.
