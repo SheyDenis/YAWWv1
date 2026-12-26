@@ -1,5 +1,6 @@
 /** Fetches the weather from https://openweathermap.org/api and sends it to the watch. */
 const http = require("./http");
+const log = require("./log");
 const messaging = require("./messaging");
 
 const BASE_URL = "https://api.openweathermap.org/data/2.5/";
@@ -88,17 +89,17 @@ function request(url, parse, label) {
       try {
         message = parse(JSON.parse(responseText));
       } catch (_error) {
-        console.log(`Unusable response for ${label}`);
+        log.error(`Unusable response for ${label}`);
         return;
       }
       messaging.send(message, label);
     },
     timeout: () => {
-      console.log(`Timed out requesting ${label}`);
+      log.warn(`Timed out requesting ${label}`);
       messaging.send({ KEY_TIMEOUT: 1 }, "timeout error");
     },
     failure: (reason) => {
-      console.log(`Failed requesting ${label}: ${reason}`);
+      log.error(`Failed requesting ${label}: ${reason}`);
     }
   });
 }

@@ -97,7 +97,7 @@ test("unusable responses are logged and send nothing", () => {
     env.forecast.respond(response);
   }
   assert.equal(env.sent.length, 0);
-  assert.equal(env.logs.filter((line) => line.startsWith("Unusable response")).length, 12);
+  assert.equal(env.logs.filter((line) => line.startsWith("[ERROR] Unusable response")).length, 12);
 });
 
 test("HTTP and network errors are logged without the location or the key, and send nothing", () => {

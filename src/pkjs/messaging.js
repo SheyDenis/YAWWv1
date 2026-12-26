@@ -1,4 +1,5 @@
 /** AppMessages from the phone to the watch. */
+const log = require("./log");
 
 /**
  * A message to the watch. Its keys are the names in package.json's `messageKeys`.
@@ -24,10 +25,10 @@ function send(dictionary, label) {
   Pebble.sendAppMessage(
     dictionary,
     () => {
-      console.log(`Sent ${label} to Pebble`);
+      log.info(`Sent ${label} to Pebble`);
     },
     () => {
-      console.log(`Error sending ${label} to Pebble!`);
+      log.error(`Error sending ${label} to Pebble!`);
     }
   );
 }

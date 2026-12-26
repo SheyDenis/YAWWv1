@@ -47,6 +47,10 @@ the level of `g_logger`, which starts at `DEFAULT_LOG_LEVEL` (debug, in `src/c/c
 `g_logger.set_log_level()`. `init_logger()` turns logging off if the `DISABLE_LOGGING` environment variable is true. Use the
 macros instead of `APP_LOG()`. Read the output with `scripts/pebble.sh logs`.
 
+The phone code logs with `src/pkjs/log.js`: `log.error()`, `log.warn()`, `log.info()`, `log.debug()` and `log.verbose()`,
+with the same level names as the watch. It starts at debug and `log.setLevel()` changes it. Use it instead of
+`console.log()`, and never pass it API keys, request URLs, response bodies or the location.
+
 ### Units
 
 `src/c/units.h` has the temperature and wind units, each with a name for the logs (`*_to_string()`) and a short label for the
