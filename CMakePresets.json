@@ -8,11 +8,11 @@
   "configurePresets": [
     {
       "name": "unittests",
-      "binaryDir": "${sourceDir}/cmake-build-${presetName}",
+      "binaryDir": "${sourceDir}/build/unittests",
       "cacheVariables": {
         "BUILD_TESTING": "ON",
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_PREFIX_PATH": "${sourceDir}/cmake-build-unittests/conan"
+        "CMAKE_PREFIX_PATH": "${sourceDir}/build/conan"
       }
     },
     {

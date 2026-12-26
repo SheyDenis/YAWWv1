@@ -46,6 +46,24 @@ Use `scripts/pebble.sh` instead of `pebble`, so the SDK in the repo is used.
 `g_logger.level`, which starts at `DEFAULT_LOG_LEVEL` (debug). Use them instead of `APP_LOG()`. Read the output with
 `scripts/pebble.sh logs`.
 
+### C unit tests
+
+They need the dependencies of `conanfile.txt`, which `scripts/conan-install.sh` installs. `scripts/unittests.sh` runs it, then
+builds and runs the tests:
+
+```bash
+uv run scripts/unittests.sh
+```
+
+The same, step by step (`conan-install.sh` is only needed the first time, after `conanfile.txt` changes and after a clean):
+
+```bash
+uv run scripts/conan-install.sh
+uv run cmake --preset unittests
+uv run cmake --build --preset unittests
+uv run ctest --preset unittests
+```
+
 ### CLion
 
 CMake is only there for code insight and the C unit tests, waf still builds the watchface. Install the SDK and run `uv run poe build` once, for the
@@ -75,9 +93,11 @@ The tests in `test/js/` cover `src/pkjs/` with Node's built-in test runner. The 
 they need no SDK, emulator or network.
 
 The [cmocka](https://cmocka.org/) tests in `unittests/` cover the C sources that don't depend on the watch, currently the
-logger. `scripts/unittests.sh` (part of `poe test`) gets cmocka with [Conan](https://conan.io/), then builds and runs them on
+logger. `scripts/unittests.sh` (part of `poe test`) gets the dependencies of `conanfile.txt` with [Conan](https://conan.io/)
+(`scripts/conan-install.sh`), then builds and runs the tests on
 the host, with `unittests/fakes/pebble.h` in place of the SDK's header. They use the `unittests` preset, which turns on
-`BUILD_TESTING`; CLion can use it too, after the script ran once. The first run needs the network.
+`BUILD_TESTING`; CLion can use it too, after the script ran once. Everything goes into `build/`, including Conan's home
+(`build/conan2`), so `scripts/pebble.sh clean` removes it too. The first run, and the first after a clean, need the network.
 
 The version lives in `package.json`, and pull requests fail if the other places don't match it:
 
