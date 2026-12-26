@@ -1,0 +1,15 @@
+[project]
+name = "yawwv1"
+# Placeholder: the project version lives in package.json, which the Pebble SDK reads.
+version = "0.0.0"
+# The Pebble SDK tools don't support Python 3.14 yet.
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "pebble-tool>=5.5.1",
+]
+
+[dependency-groups]
+dev = [
+    "poethepoet>=0.49.0",
+    "pre-commit>=4.7.0",
+]
