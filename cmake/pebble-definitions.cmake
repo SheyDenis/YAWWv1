@@ -2,6 +2,7 @@
 # Update them when the SDK version changes.
 
 IF (PEBBLE_PLATFORM STREQUAL "aplite")
+    # Pebble, Pebble Steel
     SET(PEBBLE_DEFINITIONS
         RELEASE
         PBL_PLATFORM_APLITE
@@ -15,6 +16,7 @@ IF (PEBBLE_PLATFORM STREQUAL "aplite")
         _TIME_H_
         time_t=long)
 ELSEIF (PEBBLE_PLATFORM STREQUAL "basalt")
+    # Pebble Time, Pebble Time Steel
     SET(PEBBLE_DEFINITIONS
         RELEASE
         PBL_PLATFORM_BASALT
@@ -32,6 +34,7 @@ ELSEIF (PEBBLE_PLATFORM STREQUAL "basalt")
         _TIME_H_
         time_t=long)
 ELSEIF (PEBBLE_PLATFORM STREQUAL "diorite")
+    # Pebble 2
     SET(PEBBLE_DEFINITIONS
         RELEASE
         PBL_PLATFORM_DIORITE
@@ -47,6 +50,7 @@ ELSEIF (PEBBLE_PLATFORM STREQUAL "diorite")
         _TIME_H_
         time_t=long)
 ELSEIF (PEBBLE_PLATFORM STREQUAL "emery")
+    # Pebble Time 2
     SET(PEBBLE_DEFINITIONS
         RELEASE
         PBL_PLATFORM_EMERY
@@ -66,6 +70,7 @@ ELSEIF (PEBBLE_PLATFORM STREQUAL "emery")
         _TIME_H_
         time_t=long)
 ELSEIF (PEBBLE_PLATFORM STREQUAL "flint")
+    # Pebble 2 Duo
     SET(PEBBLE_DEFINITIONS
         RELEASE
         PBL_PLATFORM_FLINT
