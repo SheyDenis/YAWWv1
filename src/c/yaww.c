@@ -11,8 +11,6 @@
 #define KEY_WIND 5
 #define KEY_HUMIDITY 6
 #define KEY_CLOUDS 7
-#define KEY_FAILED_COUNT 8
-#define KEY_WUPDATED_TIME 9
 #define KEY_CONDITION 10
 #define KEY_WUPDATED_TIME_STRING 20
 #define KEY_CONNECTION_STATUS 21
@@ -64,11 +62,24 @@ static TextLayer* s_calendar_days_layer[DAYS_PER_WEEK];  // Calendar days layer
 
 // static int s_fail_retry = 0; // How many times retried get_weather() if it failed to send app_msg
 // static int s_timeouts = 0; // How many timeouts happened while trying to get current weather
-static char s_wupdated_time_string[] = "Never.   ";   // Time stamp (string) of when the weather was last updated
-static bool s_connection_status = true;               // Connection status the last time it was checked
-static char s_condition[] = "Nothing yet.";           // Weather condition string
-static long data[] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 0};  // sunrise, sunset, s_temperature, s_max, s_min, s_wind, s_humidity,
-                                                      // s_clouds,s_failed_count, s_wupdated_time
+static char s_wupdated_time_string[] = "Never.   ";  // Time stamp (string) of when the weather was last updated
+static bool s_connection_status = true;              // Connection status the last time it was checked
+static char s_condition[] = "Nothing yet.";          // Weather condition string
+
+// Persisted as is under KEY_DATA: keep the fields, all long, in this order so that already stored weather still loads
+struct WeatherData {
+  long sunrise;
+  long sunset;
+  long temperature;
+  long max;
+  long min;
+  long wind;
+  long humidity;
+  long clouds;
+  long failed_count;
+  long updated_time;
+};
+static struct WeatherData s_weather = {.failed_count = 1};
 
 // "Settings"
 int VIBRATE_C = 1;                                      // Vibrate on connect
@@ -99,6 +110,20 @@ void tick_handler(struct tm* tick_time, TimeUnits units_changed);  // Handle min
 void main_window_load(Window* window);                             // Load window with layers
 void main_window_unload(Window* window);                           // Unload window of layers
 
+static void load_weather(void) {
+  if (persist_exists(KEY_DATA)) {
+    persist_read_data(KEY_DATA, &s_weather, sizeof(s_weather));
+    persist_read_string(KEY_CONDITION, s_condition, sizeof(s_condition));
+    persist_read_string(KEY_WUPDATED_TIME_STRING, s_wupdated_time_string, sizeof(s_wupdated_time_string));
+  }
+}
+
+static void save_weather(void) {
+  persist_write_data(KEY_DATA, &s_weather, sizeof(s_weather));
+  persist_write_string(KEY_CONDITION, s_condition);
+  persist_write_string(KEY_WUPDATED_TIME_STRING, s_wupdated_time_string);
+}
+
 static void init(void) {
   // Create main Window element and assign to pointer
   init_logger();
@@ -128,32 +153,24 @@ static void init(void) {
   update_date();
   update_calendar();
 
-  if (persist_exists(KEY_DATA)) {
-    persist_read_data(KEY_DATA, data, sizeof(data));
-    persist_read_string(KEY_CONDITION, s_condition, sizeof(s_condition));
-    persist_read_string(KEY_WUPDATED_TIME_STRING, s_wupdated_time_string, sizeof(s_wupdated_time_string));
-  }
+  load_weather();
 
-  update_sun_times(data[KEY_SUNRISE], data[KEY_SUNSET]);
-  update_temperature(data[KEY_TEMPERATURE]);
-  update_high_low(data[KEY_MAX], data[KEY_MIN]);
-  update_whc(data[KEY_WIND], data[KEY_HUMIDITY], data[KEY_CLOUDS]);
+  update_sun_times(s_weather.sunrise, s_weather.sunset);
+  update_temperature(s_weather.temperature);
+  update_high_low(s_weather.max, s_weather.min);
+  update_whc(s_weather.wind, s_weather.humidity, s_weather.clouds);
   update_condition(s_condition);
   text_layer_set_text(s_wupdated_layer, s_wupdated_time_string);
 
   long temp_time = time(NULL);  // Used to check how long since last weather update
   // If weather update failed 5 times in a previous instance or if it is longer than update interval
-  if ((data[KEY_FAILED_COUNT] != 0) || ((temp_time - data[KEY_WUPDATED_TIME]) >= (WEATHER_UPDATE_INTERVAL * SECONDS_PER_MINUTE))) {
+  if ((s_weather.failed_count != 0) || ((temp_time - s_weather.updated_time) >= (WEATHER_UPDATE_INTERVAL * SECONDS_PER_MINUTE))) {
     // Check if we have BT connection
     if (check_bt_status()) {
-      data[KEY_FAILED_COUNT] = 1;
+      s_weather.failed_count = 1;
       update_weather();
     } else {
-      //			if(data[KEY_FAILED_COUNT] == -1){
-      //				data[KEY_FAILED_COUNT] = 1;
-      //			} else{
-      data[KEY_FAILED_COUNT]++;
-      //			}
+      s_weather.failed_count++;
       //			text_layer_set_background_color(s_wupdated_layer, GColorWhite);
       //			text_layer_set_text_color(s_wupdated_layer, GColorBlack);
     }
@@ -162,7 +179,6 @@ static void init(void) {
 }
 
 static void deinit(void) {
-  //	persist_write_data(KEY_DATA, data, sizeof(data));
   persist_write_bool(KEY_CONNECTION_STATUS, s_connection_status);
   battery_state_service_unsubscribe();
   bluetooth_connection_service_unsubscribe();
@@ -188,20 +204,13 @@ void tick_handler(struct tm* tick_time, TimeUnits units_changed) {
   }
 
   // Check if needs to update weather
-  if ((WEATHER_UPDATE_INTERVAL > 0) && (((tick.tm_min % WEATHER_UPDATE_INTERVAL) == 0) || (data[KEY_FAILED_COUNT] != 0))) {
+  if ((WEATHER_UPDATE_INTERVAL > 0) && (((tick.tm_min % WEATHER_UPDATE_INTERVAL) == 0) || (s_weather.failed_count != 0))) {
     // Check if we have a connection to update the weather
     if (check_bt_status()) {
       update_weather();
     } else {
-      data[KEY_FAILED_COUNT]++;
+      s_weather.failed_count++;
     }
-    /*
-                    if(data[KEY_FAILED_COUNT] == 5){
-                            text_layer_set_background_color(s_wupdated_layer, GColorWhite);
-                            text_layer_set_text_color(s_wupdated_layer, GColorBlack);
-                            text_layer_set_text(s_wupdated_layer, s_wupdated_time_string);
-                    }
-    */
   }
 }
 
@@ -334,10 +343,8 @@ void update_bt_status(bool status) {
         vibes_short_pulse();
       }
       //			s_fail_retry = 0;
-      if (data[KEY_FAILED_COUNT] != 0) {
-        //				if(data[KEY_FAILED_COUNT] == -1){
-        data[KEY_FAILED_COUNT]++;
-        //				}
+      if (s_weather.failed_count != 0) {
+        s_weather.failed_count++;
         //				update_weather();
       }
     }
@@ -419,7 +426,6 @@ void update_weather(void) {
   DictionaryIterator* iter;
   app_message_outbox_begin(&iter);
   dict_write_uint8(iter, 0, 0);
-  //	data[KEY_FAILED_COUNT]++;
   app_message_outbox_send();
 }
 
@@ -549,8 +555,8 @@ void inbox_received_callback(DictionaryIterator* iterator, void* context) {
   Tuple* tuple = dict_read_first(iterator);
   if (tuple->key == KEY_TIMEOUT) {
     //		s_timeouts++;
-    data[KEY_FAILED_COUNT]++;
-    if (data[KEY_FAILED_COUNT <= MAX_RETRIES]) {
+    s_weather.failed_count++;
+    if (s_weather.failed_count <= MAX_RETRIES) {
       update_weather();
     }
     /*		if(s_timeouts < 10){
@@ -566,28 +572,28 @@ void inbox_received_callback(DictionaryIterator* iterator, void* context) {
   while (tuple != NULL) {
     switch (tuple->key) {
       case KEY_SUNRISE:
-        data[KEY_SUNRISE] = (int)tuple->value->int32;
+        s_weather.sunrise = (int)tuple->value->int32;
         break;
       case KEY_SUNSET:
-        data[KEY_SUNSET] = (int)tuple->value->int32;
+        s_weather.sunset = (int)tuple->value->int32;
         break;
       case KEY_TEMPERATURE:
-        data[KEY_TEMPERATURE] = (int)tuple->value->int32;
+        s_weather.temperature = (int)tuple->value->int32;
         break;
       case KEY_MAX:
-        data[KEY_MAX] = (int)tuple->value->int32;
+        s_weather.max = (int)tuple->value->int32;
         break;
       case KEY_MIN:
-        data[KEY_MIN] = (int)tuple->value->int32;
+        s_weather.min = (int)tuple->value->int32;
         break;
       case KEY_WIND:
-        data[KEY_WIND] = (int)tuple->value->int32;
+        s_weather.wind = (int)tuple->value->int32;
         break;
       case KEY_HUMIDITY:
-        data[KEY_HUMIDITY] = (int)tuple->value->int32;
+        s_weather.humidity = (int)tuple->value->int32;
         break;
       case KEY_CLOUDS:
-        data[KEY_CLOUDS] = (int)tuple->value->int32;
+        s_weather.clouds = (int)tuple->value->int32;
         break;
       case KEY_CONDITION:
         snprintf(s_condition, sizeof(s_condition), "%s", tuple->value->cstring);
@@ -598,13 +604,13 @@ void inbox_received_callback(DictionaryIterator* iterator, void* context) {
     }
     tuple = dict_read_next(iterator);
   }
-  update_sun_times(data[KEY_SUNRISE], data[KEY_SUNSET]);
-  update_temperature(data[KEY_TEMPERATURE]);
-  update_high_low(data[KEY_MAX], data[KEY_MIN]);
-  update_whc(data[KEY_WIND], data[KEY_HUMIDITY], data[KEY_CLOUDS]);
+  update_sun_times(s_weather.sunrise, s_weather.sunset);
+  update_temperature(s_weather.temperature);
+  update_high_low(s_weather.max, s_weather.min);
+  update_whc(s_weather.wind, s_weather.humidity, s_weather.clouds);
   update_condition(s_condition);
 
-  time_t temp_time = data[KEY_WUPDATED_TIME] = time(NULL);
+  time_t temp_time = s_weather.updated_time = time(NULL);
   struct tm* tick = localtime(&temp_time);
   if (clock_is_24h_style()) {
     strftime(s_wupdated_time_string, sizeof(s_wupdated_time_string), "%H:%M", tick);
@@ -614,11 +620,9 @@ void inbox_received_callback(DictionaryIterator* iterator, void* context) {
   //	text_layer_set_background_color(s_wupdated_layer, GColorClear);
   //	text_layer_set_text_color(s_wupdated_layer, GColorWhite);
   //	text_layer_set_text(s_wupdated_layer, s_wupdated_time_string);
-  data[KEY_FAILED_COUNT] = 0;
+  s_weather.failed_count = 0;
 
-  persist_write_data(KEY_DATA, data, sizeof(data));
-  persist_write_string(KEY_CONDITION, s_condition);
-  persist_write_string(KEY_WUPDATED_TIME_STRING, s_wupdated_time_string);
+  save_weather();
 
   //	s_fail_retry = 0;
   //	s_timeouts = 0;
@@ -628,8 +632,8 @@ void inbox_dropped_callback(AppMessageResult reason, void* context) {
   MAYBE_UNUSED(reason);
   MAYBE_UNUSED(context);
   LOG_ERROR("Message dropped!");
-  data[KEY_FAILED_COUNT]++;
-  if (data[KEY_FAILED_COUNT] <= MAX_RETRIES) {
+  s_weather.failed_count++;
+  if (s_weather.failed_count <= MAX_RETRIES) {
     update_weather();
   }
 }
@@ -639,22 +643,14 @@ void outbox_failed_callback(DictionaryIterator* iterator, AppMessageResult reaso
   MAYBE_UNUSED(reason);
   MAYBE_UNUSED(context);
   LOG_ERROR("Outbox send failed!");
-  data[KEY_FAILED_COUNT]++;
-  if (data[KEY_FAILED_COUNT] <= MAX_RETRIES) {
+  s_weather.failed_count++;
+  if (s_weather.failed_count <= MAX_RETRIES) {
     update_weather();
   }
   /*
           if(check_bt_status() && (s_fail_retry < 10)){
                   s_fail_retry++;
                   update_weather();
-          }
-          if(data[KEY_FAILED_COUNT] == 5){
-                  text_layer_set_background_color(s_wupdated_layer, GColorWhite);
-                  text_layer_set_text_color(s_wupdated_layer, GColorBlack);
-                  text_layer_set_text(s_wupdated_layer, s_wupdated_time_string);
-                  if(VIBRATE_ERR == 1){
-                          vibes_short_pulse();
-                  }
           }
   */
 }
