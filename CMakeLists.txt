@@ -2,28 +2,32 @@
 CMAKE_MINIMUM_REQUIRED(VERSION 3.21)
 
 # The presets set the toolchain file and PEBBLE_PLATFORM: without them CMake would use the host compiler.
-IF(NOT CMAKE_TOOLCHAIN_FILE)
+IF (NOT CMAKE_TOOLCHAIN_FILE)
     MESSAGE(FATAL_ERROR "Configure with a preset of CMakePresets.json, e.g. `cmake --preset basalt`")
-ENDIF()
+ENDIF ()
 
-# The same C standard as waf.
 PROJECT(YAWW C)
-SET(CMAKE_C_STANDARD 99)
 
 # PEBBLE_DEFINITIONS of the selected platform.
 INCLUDE(cmake/pebble-definitions.cmake)
 
+# Target properties and warnings.
+INCLUDE(cmake/cmake-utils.cmake)
+INCLUDE(cmake/compiler-utils.cmake)
+
 # pebble.h includes headers that waf generates.
-IF(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/build/include/message_keys.auto.h")
+IF (NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/build/include/message_keys.auto.h")
     MESSAGE(WARNING "The generated headers are missing: run `uv run poe build`")
-ENDIF()
+ENDIF ()
 
 # The target that gives the IDE the sources and their flags. It is not part of the default build.
 FILE(GLOB_RECURSE sources CONFIGURE_DEPENDS src/c/*.c src/c/*.h)
 ADD_LIBRARY(yaww_ide OBJECT EXCLUDE_FROM_ALL ${sources})
 TARGET_COMPILE_DEFINITIONS(yaww_ide PRIVATE ${PEBBLE_DEFINITIONS})
-TARGET_COMPILE_OPTIONS(yaww_ide PRIVATE -mcpu=cortex-m3 -mthumb -Wall -Wextra -Wno-unused-parameter)
-TARGET_INCLUDE_DIRECTORIES(yaww_ide PRIVATE
-        "${PEBBLE_SDK}/sdk-core/pebble/${PEBBLE_PLATFORM}/include"
-        build/include
-        build/${PEBBLE_PLATFORM})
+TARGET_COMPILE_OPTIONS(yaww_ide PRIVATE -mcpu=cortex-m3 -mthumb)
+SET_CMAKE_TARGET_PROPERTIES(TARGET yaww_ide)
+SET_COMPILER_WARNING_FLAGS(TARGET yaww_ide)
+TARGET_INCLUDE_DIRECTORIES(yaww_ide SYSTEM PRIVATE
+                           "${PEBBLE_SDK}/sdk-core/pebble/${PEBBLE_PLATFORM}/include"
+                           build/include
+                           build/${PEBBLE_PLATFORM})

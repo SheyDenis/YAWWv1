@@ -48,6 +48,9 @@ Build, Execution, Deployment, CMake).
 
 The defines of each platform are copied from waf into `cmake/pebble-definitions.cmake`: update them with the SDK.
 
+`cmake/cmake-utils.cmake` and `cmake/compiler-utils.cmake` are adapted for C from
+[cpp-utils](https://github.com/SheyDenis/cpp-utils). Their warnings are stricter than waf's, so CLion reports more than `poe build`.
+
 ### Checks
 
 ```bash
