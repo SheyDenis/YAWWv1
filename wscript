@@ -5,6 +5,35 @@ from pathlib import Path
 top = '.'
 out = 'build'
 
+# Keep in sync with SET_COMPILER_WARNING_FLAGS in `cmake/compiler-utils.cmake`: when changing one list, change the other.
+# Left out here, as the SDK itself fails them: -Werror=missing-include-dirs and -Werror=pedantic.
+WARNING_FLAGS = [
+    '-Werror=all',
+    '-Werror=cast-align=strict',
+    '-Werror=conversion',
+    '-Werror=duplicated-branches',
+    '-Werror=duplicated-cond',
+    '-Werror=extra',
+    '-Werror=float-equal',
+    '-Werror=format-security',
+    '-Werror=format=2',
+    '-Werror=logical-op',
+    '-Werror=nonnull',
+    '-Werror=null-dereference',
+    '-Werror=shadow',
+    '-Werror=sign-conversion',
+    '-Werror=switch',
+    '-Werror=unused',
+    '-Werror=unused-const-variable',
+    '-Werror=unused-function',
+    '-Werror=unused-local-typedefs',
+    '-Werror=unused-parameter',
+    '-Werror=unused-result',
+    '-Werror=unused-variable',
+    '-Werror=useless-cast',
+    '-Werror=write-strings',
+]
+
 
 def options(ctx):
     """Add the SDK's command line options."""
@@ -18,6 +47,8 @@ def configure(ctx):
     Universal configuration goes before it.
     """
     ctx.load('pebble_sdk')
+    for platform in ctx.env.TARGET_PLATFORMS:
+        ctx.all_envs[platform].append_value('CFLAGS', WARNING_FLAGS)
 
 
 def build(ctx):

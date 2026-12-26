@@ -6,6 +6,7 @@
 #
 # Usage:
 #   SET_COMPILER_WARNING_FLAGS(TARGET <target> [SUPPRESS <warning>...])
+# Keep the flags in sync with WARNING_FLAGS in `wscript`: when changing one list, change the other.
 FUNCTION(SET_COMPILER_WARNING_FLAGS)
     CMAKE_PARSE_ARGUMENTS(COMPILER_WARNING
                           ""
@@ -33,6 +34,7 @@ FUNCTION(SET_COMPILER_WARNING_FLAGS)
                            -Werror=pedantic
                            -Werror=shadow
                            -Werror=sign-conversion
+                           -Werror=switch
                            -Werror=unused
                            -Werror=unused-const-variable
                            -Werror=unused-function
