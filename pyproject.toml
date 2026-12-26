@@ -11,11 +11,13 @@ dependencies = [
 [dependency-groups]
 dev = [
     "clang-format>=23.1.5",
+    "mypy",
     "poethepoet>=0.49.0",
     "pre-commit>=4.7.0",
     "ruff>=0.17.8",
     "shellcheck-py>=0.11.0.1",
     "shfmt-py>=4.3.0",
+    "xenon",
 ]
 
 [tool.poe.tasks.build]
@@ -44,14 +46,19 @@ sequence = [
     { cmd = "ruff format" },
 ]
 
-[tool.ruff]
-line-length = 140
-# wscript is Python without the extension.
-extend-include = ["wscript"]
+[tool.mypy]
+python_version = "3.13"
+strict = true
+# Not included in strict mode.
+warn_unreachable = true
 
-[tool.ruff.lint]
-extend-select = ["B", "I"]
-
-[tool.ruff.format]
-# Matches the double-quote-string-fixer hook.
-quote-style = "single"
+[tool.poe.tasks.check-python]
+help = "Run the Python lint, format, type and complexity checks, without changing anything"
+sequence = [
+    { cmd = "ruff check ." },
+    { cmd = "ruff format --diff ." },
+    { cmd = "mypy scripts" },
+    { cmd = "xenon --max-absolute B --max-modules B --max-average B scripts wscript" },
+]
+# Run all the checks even if one of them fails.
+ignore_fail = "return_non_zero"

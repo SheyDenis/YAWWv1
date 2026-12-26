@@ -25,14 +25,27 @@ repos:
     hooks:
       - id: ruff-check
         name: ruff (Python lint)
-        entry: uv run --no-sync ruff check --fix
+        entry: uv run --no-sync ruff check --fix --force-exclude
         language: system
         files: (\.py|^wscript)$
       - id: ruff-format
         name: ruff (Python format)
-        entry: uv run --no-sync ruff format
+        entry: uv run --no-sync ruff format --force-exclude
         language: system
         files: (\.py|^wscript)$
+      # mypy and xenon take the same paths as `uv run poe check-python`.
+      - id: mypy
+        name: mypy (Python type check)
+        entry: uv run --no-sync mypy scripts
+        language: system
+        files: (\.py|^pyproject\.toml)$
+        pass_filenames: false
+      - id: xenon
+        name: xenon (Python complexity)
+        entry: uv run --no-sync xenon --max-absolute B --max-modules B --max-average B scripts wscript
+        language: system
+        files: (\.py|^wscript)$
+        pass_filenames: false
       - id: clang-format
         name: clang-format
         entry: uv run --no-sync clang-format -i

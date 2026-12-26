@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tomllib
 from pathlib import Path
+from typing import Any
 
 
 def get_project_root() -> Path:
@@ -18,13 +19,14 @@ def get_project_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
-def read_json(name: str) -> dict:
+def read_json(name: str) -> dict[str, Any]:
     """Parse a JSON file of the repository."""
     with (get_project_root() / name).open(encoding='utf-8') as fh:
-        return json.load(fh)
+        data: dict[str, Any] = json.load(fh)
+    return data
 
 
-def read_toml(name: str) -> dict:
+def read_toml(name: str) -> dict[str, Any]:
     """Parse a TOML file of the repository."""
     with (get_project_root() / name).open('rb') as fh:
         return tomllib.load(fh)
@@ -32,7 +34,8 @@ def read_toml(name: str) -> dict:
 
 def get_project_version() -> str:
     """Return the version every other place has to match."""
-    return read_json('package.json')['version']
+    version: str = read_json('package.json')['version']
+    return version
 
 
 def get_other_versions() -> dict[str, str]:

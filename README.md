@@ -29,10 +29,11 @@ Use `scripts/pebble.sh` instead of `pebble`, so the SDK in the repo is used.
 
 ```bash
 uv run poe check     # all the pre-commit hooks on all files; fixes files in place where it can
+uv run poe check-python    # ruff, mypy and xenon, without changing anything
 uv run poe format    # formatters only
 ```
 
-ruff covers the Python files, including `wscript`.
+ruff (`ruff.toml`) and xenon cover the Python files, including `wscript`. mypy checks `scripts/`.
 
 The version lives in `package.json`, and pull requests fail if the other places don't match it:
 

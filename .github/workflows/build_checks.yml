@@ -32,6 +32,8 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - name: Install Dependencies and SDK
         run: scripts/install-sdk.sh
+      - name: Run Python Checks
+        run: uv run poe check-python
       - name: Run Checks
         run: uv run pre-commit run --all-files --show-diff-on-failure
       - name: Build
