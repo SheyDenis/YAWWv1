@@ -14,7 +14,7 @@ This repo will be refactored again once a Pebble SDK with CMake support is relea
 
 ## Known issues
 
-- No weather: `src/pkjs/index.js` has a placeholder OpenWeatherMap key (`YOURKEYHERE`), also in the released builds, so the phone logs
+- No weather: `src/pkjs/weather.js` has a placeholder OpenWeatherMap key (`YOURKEYHERE`), also in the released builds, so the phone logs
   `TypeError`s. To get weather, replace it locally before building, and don't commit the key.
 - The layout is fixed at 144x168, so on emery (200x228) it only fills the top left corner.
 - The aplite screenshot can show the wrong date.
