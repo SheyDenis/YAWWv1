@@ -66,6 +66,6 @@ echo "$latest $(gh api "repos/coredevices/PebbleOS/compare/f007619de9208dc564397
 - **Affects this repo:** only changes that touch
   - the platforms aplite, basalt, diorite, emery and flint (rectangular; skip round-only and Alloy changes),
   - the `wscript` (waf) build,
-  - PebbleKit JS, which must stay ES5,
+  - PebbleKit JS, which must stay ES2015,
   - the Python version pin (`requires-python` in `pyproject.toml`).
 - **CMake:** released (in which SDK), not released, or unconfirmed.

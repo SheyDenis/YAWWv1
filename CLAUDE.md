@@ -9,6 +9,6 @@ Pebble watchface for the rectangular watches only. The C code is in `src/c/`, Pe
 - Run `uv run poe check` and `uv run poe build` after code changes. There are no tests yet.
 - Use `scripts/pebble.sh`, never `pebble`: the SDK lives in `.pebble/`.
 - The version lives in `package.json`: after changing it, run `python3 scripts/get_project_version.py --sync`. Use the `open-pr` skill for pull requests.
-- PebbleKit JS must stay ES5 (no arrow functions, template literals or trailing commas): the SDK bundles it with webpack 1.
+- PebbleKit JS must stay ES2015 (no optional chaining, object spread, `catch {}` without a binding or trailing commas): the SDK bundles it with webpack 1, which doesn't transpile. Runtime APIs stay ES5 (`tsconfig.json`).
 - After changing `.github/workflows/`, test them in Docker (see `README.md`).
 - Never commit an OpenWeatherMap API key: `YOURKEYHERE` in `src/pkjs/index.js` is a placeholder.

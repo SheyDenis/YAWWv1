@@ -15,18 +15,50 @@
   },
   "linter": {
     "rules": {
+      "preset": "recommended",
       "complexity": {
-        "useArrowFunction": "off",
+        "noForEach": "error",
+        "noUselessStringConcat": "error",
+        "noExcessiveCognitiveComplexity": "error",
+        "useArrowFunction": "error",
+        "useSimplifiedLogicExpression": "error",
         "useOptionalChain": "off"
       },
+      "correctness": {
+        "noUndeclaredVariables": "error",
+        "noUnusedFunctionParameters": "error",
+        "noUnusedImports": "error",
+        "noUnusedVariables": "error"
+      },
       "style": {
-        "useTemplate": "off"
+        "noNonNullAssertion": "error",
+        "noParameterAssign": "error",
+        "noUnusedTemplateLiteral": "error",
+        "noUselessElse": "error",
+        "useBlockStatements": "error",
+        "useCollapsedElseIf": "error",
+        "useConsistentCurlyBraces": "error",
+        "useConst": "error",
+        "useDefaultParameterLast": "error",
+        "useNodejsImportProtocol": "error",
+        "useNumberNamespace": "error",
+        "useShorthandAssign": "error",
+        "useSingleVarDeclarator": "error",
+        "useTemplate": "error"
+      },
+      "suspicious": {
+        "noDoubleEquals": "error",
+        "noEmptyBlockStatements": "error",
+        "noEvolvingTypes": "error",
+        "noImplicitAnyLet": "error",
+        "noVar": "error"
       }
     }
   },
   "javascript": {
     "formatter": {
       "trailingCommas": "none"
-    }
+    },
+    "globals": ["Pebble"]
   }
 }
