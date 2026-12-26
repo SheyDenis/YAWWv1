@@ -1,6 +1,6 @@
 {
-  "name": "yawwc",
-  "author": "masmddr",
+  "name": "yawwv2",
+  "author": "SheyDenis",
   "version": "1.5.0",
   "private": true,
   "scripts": {
@@ -19,20 +19,14 @@
       "flint"
     ],
     "enableMultiJS": true,
-    "manifestVersion": 1,
     "capabilities": [
       "location"
     ],
     "projectType": "native",
-    "displayName": "Yet another weather watchface celsius",
-    "uuid": "3de5e02e-5f9b-4a10-a423-aff80a6d0430",
+    "displayName": "Yet Another Weather Watchface V2",
+    "uuid": "0c86ecd4-c626-4af2-b04f-6512a2d0a439",
     "watchapp": {
-      "watchface": true,
-      "hiddenApp": false,
-      "onlyShownOnCommunication": false
-    },
-    "resources": {
-      "media": []
+      "watchface": true
     },
     "messageKeys": {
       "KEY_CLOUDS": 7,

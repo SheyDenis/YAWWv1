@@ -1,5 +1,5 @@
 [project]
-name = "yawwv1"
+name = "yawwv2"
 # Copied from package.json by `scripts/get_project_version.py --sync`, don't edit it here.
 version = "1.5.0"
 # The Pebble SDK tools don't support Python 3.14 yet.
