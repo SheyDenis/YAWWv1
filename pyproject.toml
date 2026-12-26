@@ -33,6 +33,10 @@ args = [{ name = "platform", positional = true, default = "basalt" }]
 help = "Take a screenshot of the build on each platform's emulator, into screenshots/"
 cmd = "scripts/pebble.sh screenshot --all-platforms --no-open"
 
+[tool.poe.tasks.test]
+help = "Run the JS unit tests"
+cmd = "npm test"
+
 [tool.poe.tasks.check]
 help = "Run all the lint, format and type checks. Fixes files in place where it can"
 cmd = "pre-commit run --all-files"

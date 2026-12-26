@@ -36,5 +36,7 @@ jobs:
         run: uv run poe check-python
       - name: Run Checks
         run: uv run pre-commit run --all-files --show-diff-on-failure
+      - name: Run JS Tests
+        run: uv run poe test
       - name: Build
         run: uv run poe build

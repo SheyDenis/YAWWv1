@@ -56,10 +56,14 @@ The defines of each platform are copied from waf into `cmake/pebble-definitions.
 ```bash
 uv run poe check     # all the pre-commit hooks on all files; fixes files in place where it can
 uv run poe check-python    # ruff, mypy and xenon, without changing anything
+uv run poe test      # JS unit tests
 uv run poe format    # formatters only
 ```
 
 ruff (`ruff.toml`) and xenon cover the Python files, including `wscript`. mypy checks `scripts/`.
+
+The tests in `test/js/` cover `src/pkjs/` with Node's built-in test runner. The Pebble, XHR and geolocation APIs are mocked, so
+they need no SDK, emulator or network.
 
 The version lives in `package.json`, and pull requests fail if the other places don't match it:
 
@@ -69,7 +73,7 @@ python3 scripts/get_project_version.py --sync    # copy it to pyproject.toml and
 python3 scripts/get_project_version.py --check   # check that they match
 ```
 
-Pull requests to `master` run the checks and a build. Merging releases that version on GitHub, with the `.pbw` and a screenshot per platform.
+Pull requests to `master` run the checks, the tests and a build. Merging releases that version on GitHub, with the `.pbw` and a screenshot per platform.
 
 ### Testing the workflows in Docker
 
