@@ -7,7 +7,7 @@ Pebble.addEventListener('appmessage',
 );
 
 // Listen for when the watchface is opened
-Pebble.addEventListener('ready', 
+Pebble.addEventListener('ready',
 	function(e){
 		console.log('PebbleKit JS ready!');
 	}
@@ -38,7 +38,7 @@ var xhrRequest = function(url, type, callback){
 };
 
 function locationSuccess(pos) {
-	
+
 	// Construct URL
 	// Remember to change APPID
 	var url = 'http://api.openweathermap.org/data/2.5/weather?lat=' + pos.coords.latitude + '&lon=' + pos.coords.longitude + '&type=like&units=metric&APPID=YOURKEYHERE';
@@ -52,10 +52,10 @@ function locationSuccess(pos) {
 			var tzo = new Date().getTimezoneOffset();
 			var sunrise = json.sys.sunrise-(tzo*60);
 			var sunset = json.sys.sunset-(tzo*60);
-			
+
 			var temperature = Math.round(json.main.temp);
 			var wind,humidity,clouds;
-			
+
 			try{
 				wind = json.wind.speed;
 			} catch(err){
@@ -75,7 +75,7 @@ function locationSuccess(pos) {
 				console.log(err);
 			}
 			var condition = json.weather[0].main;
-			
+
 
 //			console.log('sunrise: ' + sunrise);
 //			console.log('sunset: ' + sunset);
@@ -107,7 +107,7 @@ function locationSuccess(pos) {
 					console.log('Error sending weather info to Pebble!');
 				}
 			);
-		}      
+		}
 	);
 	xhrRequest(url2, 'GET',
 		function(responseText) {
@@ -131,7 +131,7 @@ function locationSuccess(pos) {
 			);
 		}
 	);
-	
+
 }
 
 function locationError(err) {
@@ -153,4 +153,3 @@ function locationError(err) {
 function getWeather() {
 	navigator.geolocation.getCurrentPosition(locationSuccess, locationError, {maximumAge:10000,timeout:15000});
 }
-

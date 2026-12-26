@@ -2,3 +2,16 @@
 YAWWv1 Pebble watchface
 
 https://apps.getpebble.com/en_US/application/56250097851cda8fa100005e
+
+## Development
+
+Requirements: [uv](https://docs.astral.sh/uv/) and Node.js.
+
+```bash
+scripts/install-sdk.sh       # pebble-tool into .venv/, the Pebble SDK into .pebble/
+uv run poe build             # build/YAWWv1.pbw
+uv run poe run [platform]    # emulator: aplite, basalt (default), diorite, emery, flint
+uv run poe screenshots       # screenshots/, one per platform
+```
+
+Use `scripts/pebble.sh` instead of `pebble`, so the SDK in the repo is used.

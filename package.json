@@ -1,0 +1,47 @@
+{
+  "name": "YAWWc",
+  "author": "masmddr",
+  "version": "1.5.0",
+  "private": true,
+  "keywords": [
+    "pebble-app"
+  ],
+  "pebble": {
+    "sdkVersion": "3",
+    "targetPlatforms": [
+      "aplite",
+      "basalt",
+      "diorite",
+      "emery",
+      "flint"
+    ],
+    "enableMultiJS": true,
+    "manifestVersion": 1,
+    "capabilities": [
+      "location"
+    ],
+    "projectType": "native",
+    "displayName": "Yet another weather watchface celsius",
+    "uuid": "3de5e02e-5f9b-4a10-a423-aff80a6d0430",
+    "watchapp": {
+      "watchface": true,
+      "hiddenApp": false,
+      "onlyShownOnCommunication": false
+    },
+    "resources": {
+      "media": []
+    },
+    "messageKeys": {
+      "KEY_CLOUDS": 7,
+      "KEY_CONDITION": 10,
+      "KEY_HUMIDITY": 6,
+      "KEY_MAX": 3,
+      "KEY_MIN": 4,
+      "KEY_SUNRISE": 0,
+      "KEY_SUNSET": 1,
+      "KEY_TEMPERATURE": 2,
+      "KEY_TIMEOUT": 99,
+      "KEY_WIND": 5
+    }
+  }
+}
