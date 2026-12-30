@@ -1,6 +1,6 @@
 /**
  * @file logging.c
- * @author SheyDenis
+ * @author SheyDenis@users.noreply.github.com
  * @brief The global logger of logging.h.
  * @date 12026-12-14
  *

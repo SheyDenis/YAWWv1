@@ -1,6 +1,6 @@
 /**
  * @file pebble.h
- * @author SheyDenis
+ * @author SheyDenis@users.noreply.github.com
  * @brief The parts of the SDK's pebble.h that the unit tested sources use. Each test implements app_log().
  *
  */

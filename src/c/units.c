@@ -1,6 +1,6 @@
 /**
  * @file units.c
- * @author SheyDenis
+ * @author SheyDenis@users.noreply.github.com
  * @brief The unit names of units.h.
  * @date 12026-12-26
  *

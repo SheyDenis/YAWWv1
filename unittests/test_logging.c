@@ -1,6 +1,6 @@
 /**
  * @file test_logging.c
- * @author SheyDenis
+ * @author SheyDenis@users.noreply.github.com
  * @brief Tests of logging.h and logging.c.
  * @date 12026-12-26
  *

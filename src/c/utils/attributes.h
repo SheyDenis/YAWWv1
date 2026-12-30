@@ -1,6 +1,6 @@
 /**
  * @file attributes.h
- * @author SheyDenis
+ * @author SheyDenis@users.noreply.github.com
  * @brief Compiler annotation macros.
  * @date 12026-12-26
  *

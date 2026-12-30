@@ -1,6 +1,6 @@
 /**
  * @file env-vars.c
- * @author SheyDenis
+ * @author SheyDenis@users.noreply.github.com
  * @brief The getenv() wrappers of env-vars.h.
  * @date 12026-12-26
  *

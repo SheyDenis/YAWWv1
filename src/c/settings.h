@@ -1,6 +1,6 @@
 /**
  * @file settings.h
- * @author SheyDenis
+ * @author SheyDenis@users.noreply.github.com
  * @brief The watchface's settings, in the g_settings singleton.
  * @date 12026-12-26
  *

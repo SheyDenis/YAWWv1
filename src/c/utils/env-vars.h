@@ -1,6 +1,6 @@
 /**
  * @file env-vars.h
- * @author SheyDenis
+ * @author SheyDenis@users.noreply.github.com
  * @brief Typed access to environment variables, with defaults.
  *
  * Reads the process environment with getenv(). The names to read are the ENV_VAR_* macros:

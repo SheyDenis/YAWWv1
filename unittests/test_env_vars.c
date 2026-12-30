@@ -1,6 +1,6 @@
 /**
  * @file test_env_vars.c
- * @author SheyDenis
+ * @author SheyDenis@users.noreply.github.com
  * @brief Tests of env-vars.h and env-vars.c.
  * @date 12026-12-26
  *

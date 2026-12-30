@@ -1,6 +1,6 @@
 /**
  * @file settings.c
- * @author SheyDenis
+ * @author SheyDenis@users.noreply.github.com
  * @brief The global settings of settings.h.
  * @date 12026-12-26
  *

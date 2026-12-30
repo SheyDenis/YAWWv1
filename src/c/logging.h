@@ -1,6 +1,6 @@
 /**
  * @file logging.h
- * @author SheyDenis
+ * @author SheyDenis@users.noreply.github.com
  * @brief Logging macros on top of the SDK's app_log(), filtered by the level of g_logger.
  *
  * Each LOG_*() takes a printf style format string and its arguments:

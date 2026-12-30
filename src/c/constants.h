@@ -1,6 +1,6 @@
 /**
  * @file constants.h
- * @author SheyDenis
+ * @author SheyDenis@users.noreply.github.com
  * @brief Compile time constants.
  * @date 12026-12-26
  *

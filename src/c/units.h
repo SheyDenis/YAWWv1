@@ -1,6 +1,6 @@
 /**
  * @file units.h
- * @author SheyDenis
+ * @author SheyDenis@users.noreply.github.com
  * @brief The temperature and wind units, and their names.
  * @date 12026-12-26
  *

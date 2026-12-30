@@ -1,7 +1,7 @@
 {
   "name": "yaww",
-  "author": "SheyDenis",
-  "version": "2.0.0",
+  "author": "SheyDenis@users.noreply.github.com",
+  "version": "2.0.1",
   "private": true,
   "scripts": {
     "test": "node --test test/js/*.test.js",
