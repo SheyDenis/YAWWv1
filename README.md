@@ -27,7 +27,7 @@ This repo will be refactored again once a Pebble SDK with CMake support is relea
 - `pebble-sdk-updates`: summarizes newer Pebble SDK and pebble-tool releases, and whether CMake support is out.
 
 Coding rules are in `.claude/rules/`: the comment guidelines for all files, and per language ones in `languages/`. The
-pre-commit hooks check the parts of them that can be checked.
+pre-commit hooks check the parts of them that can be checked. `disabled-code.md` says how to disable code.
 
 ## Development
 
