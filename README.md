@@ -26,11 +26,12 @@ This repo will be refactored again once a Pebble SDK with CMake support is relea
 - `open-pr`: bumps the version, runs the checks and opens a pull request.
 - `pebble-sdk-updates`: summarizes newer Pebble SDK and pebble-tool releases, and whether CMake support is out.
 
-Coding rules for C are in `.claude/rules/languages/c/`.
+Coding rules are in `.claude/rules/`: the comment guidelines for all files, and per language ones in `languages/`. The
+pre-commit hooks check the parts of them that can be checked.
 
 ## Development
 
-Requirements: [uv](https://docs.astral.sh/uv/) and Node.js. The C unit tests also need a host C compiler. The emulator also needs SDL2, GLib, pixman, zlib and sndio, see the
+Requirements: [uv](https://docs.astral.sh/uv/) and Node.js. The C unit tests also need a host C compiler, and `uv run poe check` needs Doxygen. The emulator also needs SDL2, GLib, pixman, zlib and sndio, see the
 [Pebble SDK docs](https://developer.repebble.com/sdk/).
 
 ```bash

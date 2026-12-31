@@ -79,3 +79,51 @@ repos:
         language: system
         types_or: [javascript, json]
         pass_filenames: false
+      # The comment rules of .claude/rules/, as far as they can be checked.
+      - id: doxygen
+        name: doxygen (C docstrings)
+        entry: doxygen Doxyfile
+        language: system
+        files: (\.[ch]|^Doxyfile)$
+        pass_filenames: false
+      - id: header-c
+        name: file header docstring (C)
+        entry: '\A/// @file[^\n]*\n(///[^\n]*\n)*?/// @brief '
+        language: pygrep
+        args: [--multiline, --negate]
+        files: \.[ch]$
+      - id: doc-style-c
+        name: C docstrings use ///
+        entry: '/\*\*(?!/)'
+        language: pygrep
+        files: \.[ch]$
+      - id: header-hash
+        name: file header comment (shell, TOML, YAML, CMake)
+        entry: '\A(---\n|#!.*\n)?#(?!!)'
+        language: pygrep
+        args: [--multiline, --negate]
+        files: (\.(sh|toml|ya?ml|cmake)|(^|/)CMakeLists\.txt)$
+      - id: header-js
+        name: file header comment (JS)
+        entry: '\A(#!.*\n)?/\*\*'
+        language: pygrep
+        args: [--multiline, --negate]
+        types: [javascript]
+      - id: jsdoc-top-level
+        name: JSDoc on top-level JS declarations
+        entry: '^(?<!\*/\n)(async )?(function|class|const|let) (?![^\n]*= require\()'
+        language: pygrep
+        args: [--multiline]
+        types: [javascript]
+      - id: function-comment-shell
+        name: comment on shell functions
+        entry: '(\A|^(?![ \t]*#)[^\n]*\n)[ \t]*(function +\w+|\w+ *\(\))'
+        language: pygrep
+        args: [--multiline]
+        types: [shell]
+      - id: function-comment-cmake
+        name: comment on CMake functions and macros
+        entry: '(\A|^(?![ \t]*#)[^\n]*\n)[ \t]*(?i:function|macro) *\('
+        language: pygrep
+        args: [--multiline]
+        files: (\.cmake|(^|/)CMakeLists\.txt)$
