@@ -33,7 +33,7 @@ enum MessageKey {
   KEY_WEATHER_MAX_RETRIES = 21,      ///< @brief Setting weather_max_retries.
   KEY_VIBRATE_CHIME_INTERVAL = 22,   ///< @brief Setting vibrate_chime_interval.
   KEY_WEATHER_UPDATE_INTERVAL = 23,  ///< @brief Setting weather_update_interval.
-  KEY_TIMEOUT = 99,                  ///< @brief The phone failed to get the location, or timed out.
+  KEY_TIMEOUT = 99,                  ///< @brief The phone failed to get the location or the weather.
 };
 
 /// @brief The enumerator's name, e.g. "KEY_WIND". A value outside the enum is logged and gives "UNKNOWN".

@@ -192,7 +192,7 @@ function load(tzOffset = 0, entry = "index", platform = undefined) {
 const SETTINGS = { KEY_API_KEY: "mock-api-key", KEY_TEMPERATURE_UNIT: "C", KEY_WIND_UNIT: "METERS_PER_SECOND", KEY_LOG_LEVEL: "DEBUG" };
 
 /**
- * Runs the flow from the watch's message up to the two pending HTTP requests.
+ * Runs the flow from the watch's message up to the first pending HTTP request.
  * @param {number} [tzOffset]
  * @param {object} [payload]
  */
@@ -200,8 +200,7 @@ function locate(tzOffset = 0, payload = SETTINGS) {
   const env = load(tzOffset);
   env.listeners.appmessage({ payload });
   env.locationRequests[0].success({ coords: COORDS });
-  const [current, forecast] = env.requests;
-  return { ...env, current, forecast };
+  return { ...env, current: env.requests[0] };
 }
 
 /** A current weather response. @param {Record<string, unknown>} [overrides] */

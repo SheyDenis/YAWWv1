@@ -29,6 +29,9 @@ char const* temperature_unit_to_string(enum TemperatureUnit unit);
 /// @brief What the watchface shows after a temperature: the degree sign for both units.
 char const* temperature_unit_to_display(enum TemperatureUnit unit);
 
+/// @brief `value`, a temperature in `source`, in `target`, rounded.
+long temperature_convert(long value, enum TemperatureUnit source, enum TemperatureUnit target);
+
 /// @brief The unit's name, e.g. "METERS_PER_SECOND", for logging.
 char const* wind_unit_to_string(enum WindUnit unit);
 

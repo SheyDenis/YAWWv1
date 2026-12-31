@@ -56,7 +56,7 @@ static void tick_handler(struct tm* tick_time, TimeUnits units_changed) {
   }
 
   // Check if needs to update weather
-  if ((g_settings.weather_update_interval > 0) && (((tick.tm_min % g_settings.weather_update_interval) == 0) || weather_has_failed())) {
+  if (weather_is_due(tick.tm_min)) {
     // Check if we have a connection to update the weather
     if (bluetooth_check()) {
       messaging_request_weather();

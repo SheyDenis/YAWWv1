@@ -70,8 +70,8 @@ with the same level names as the watch. It starts at info and follows the watch'
 
 ### Units
 
-`src/c/units.h` has the temperature and wind units, each with a name for the logs (`*_to_string()`) and a short label for the
-watchface (`*_to_display()`). The defaults, Celsius and meters per second, are in `src/c/constants.h`.
+`src/c/units.h` has the temperature and wind units, the temperature conversion, and for each unit a name
+for the logs (`*_to_string()`) and a short label for the watchface (`*_to_display()`). The defaults, Celsius and meters per second, are in `src/c/constants.h`.
 
 ### Settings
 

@@ -146,8 +146,12 @@ static void set_highlighted(bool highlighted) {
 void weather_layer_update(void) {
   struct WeatherData const* weather = weather_data();
   update_sun_times(weather->sunrise, weather->sunset);
-  update_temperatures(weather->temperature, weather->max, weather->min);
-  // The wind keeps the unit it was received in. Until then, the set one is shown.
+  // Values keep the unit they were received in. Until then, the set one is shown.
+  enum TemperatureUnit const set_unit = g_settings.temperature_unit;
+  enum TemperatureUnit const received = weather->updated_time == 0 ? set_unit : (enum TemperatureUnit)weather->temperature_unit;
+  update_temperatures(temperature_convert(weather->temperature, received, set_unit),
+                      temperature_convert(weather->max, received, set_unit),
+                      temperature_convert(weather->min, received, set_unit));
   enum WindUnit const wind_unit = weather->updated_time == 0 ? g_settings.wind_unit : (enum WindUnit)weather->wind_unit;
   update_wind(weather->wind, wind_unit, weather->humidity, weather->clouds);
   update_condition(settings_has_api_key() ? weather_condition() : "No API key");

@@ -22,6 +22,8 @@ jobs:
         with:
           node-version: '24'
       - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install Doxygen
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends doxygen
       - name: Install Emulator Libraries
         run: |
           sudo apt-get update

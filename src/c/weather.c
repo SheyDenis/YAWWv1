@@ -83,6 +83,7 @@ void weather_mark_updated(time_t now) {
   s_weather.updated_time = now;
   s_weather.wind_unit = (long)g_settings.wind_unit;
   format_clock(s_updated_text, sizeof(s_updated_text), localtime(&now));
+  s_weather.temperature_unit = (long)g_settings.temperature_unit;
   s_weather.failed_count = 0;
 }
 
@@ -107,6 +108,11 @@ bool weather_is_stale(time_t now) {
     return true;
   }
   return (now - s_weather.updated_time) >= (g_settings.weather_update_interval * SECONDS_PER_MINUTE);
+}
+
+bool weather_is_due(int minute) {
+  int const interval = g_settings.weather_update_interval;
+  return ((interval > 0) && ((minute % interval) == 0 || (weather_has_failed() && weather_can_retry()))) != 0;
 }
 
 void weather_load(void) {
