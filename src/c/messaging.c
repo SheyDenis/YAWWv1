@@ -13,6 +13,7 @@
 #include "settings.h"
 #include "ui/weather-layer.h"
 #include "utils/attributes.h"
+#include "utils/pebble-strings.h"
 #include "weather.h"
 
 #include <pebble.h>
@@ -54,7 +55,7 @@ void messaging_request_weather(void) {
   DictionaryIterator* iter;
   AppMessageResult const result = app_message_outbox_begin(&iter);
   if (result != APP_MSG_OK) {
-    LOG_ERROR("Outbox begin failed: %d", (int)result);
+    LOG_ERROR("Outbox begin failed: %s", app_message_result_to_string(result));
     return;
   }
   build_weather_request(iter);
@@ -98,7 +99,7 @@ static void inbox_received_callback(DictionaryIterator* iterator, void* context)
   // For all items
   while (tuple != NULL) {
     if (!weather_set_field(tuple)) {
-      LOG_ERROR("Key [%d][type=%d] not recognized!", (int)tuple->key, (int)tuple->type);
+      LOG_ERROR("Key [%d][type=%s] not recognized!", (int)tuple->key, tuple_type_to_string(tuple->type));
     }
     tuple = dict_read_next(iterator);
   }
@@ -117,18 +118,16 @@ static void inbox_received_callback(DictionaryIterator* iterator, void* context)
 
 /// @brief Retries the weather update after a dropped message.
 static void inbox_dropped_callback(AppMessageResult reason, void* context) {
-  MAYBE_UNUSED(reason);
   MAYBE_UNUSED(context);
-  LOG_ERROR("Message dropped!");
+  LOG_ERROR("Message dropped: %s", app_message_result_to_string(reason));
   handle_failure();
 }
 
 /// @brief Retries the weather update after a failed send.
 static void outbox_failed_callback(DictionaryIterator* iterator, AppMessageResult reason, void* context) {
   MAYBE_UNUSED(iterator);
-  MAYBE_UNUSED(reason);
   MAYBE_UNUSED(context);
-  LOG_ERROR("Outbox send failed!");
+  LOG_ERROR("Outbox send failed: %s", app_message_result_to_string(reason));
   handle_failure();
   /*	Doesn't compile: s_fail_retry is disabled, see above.
           if(bluetooth_check() && (s_fail_retry < 10)){
