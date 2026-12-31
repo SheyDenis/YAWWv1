@@ -15,7 +15,7 @@ static TextLayer* s_layer;
 
 /// @brief Implements UiLayer's create.
 static void create(GRect frame) {
-  s_layer = create_text_layer(frame, FONT_KEY_BITHAM_30_BLACK, GTextAlignmentLeft);
+  s_layer = create_text_layer(frame, FONT_TIME, GTextAlignmentLeft);
 }
 
 /// @brief Implements UiLayer's destroy.

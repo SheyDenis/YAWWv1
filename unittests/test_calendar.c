@@ -10,6 +10,7 @@
 
 #include "settings.h"
 #include "ui/calendar-layer.h"
+#include "ui/ui-layer.h"
 #include "utils/attributes.h"
 
 #include <pebble.h>
@@ -261,7 +262,7 @@ static void test_daylight_saving(void** state) {
 /// @brief Test setup: a calendar.
 static int create(void** state) {
   MAYBE_UNUSED(state);
-  g_calendar_layer.create(GRect(0, 121, 144, 47));
+  g_calendar_layer.create(GRect(0, SCALE_Y(121), PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT - SCALE_Y(121)));
   return 0;
 }
 

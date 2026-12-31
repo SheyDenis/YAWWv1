@@ -25,11 +25,12 @@ struct Element {
 
 /// @brief The window's elements, in drawing order.
 static struct Element const ELEMENTS[] = {
-    {&g_title_bar_layer, {{0, 0}, {144, 15}}},
-    {&g_time_layer, {{0, 15}, {100, 30}}},
-    {&g_date_layer, {{0, 45}, {110, 20}}},
-    {&g_weather_layer, {{0, 15}, {144, 105}}},
-    {&g_calendar_layer, {{0, 121}, {144, 47}}},
+    {&g_title_bar_layer, {{0, 0}, {PBL_DISPLAY_WIDTH, SCALE_Y(15)}}},
+    {&g_time_layer, {{0, SCALE_Y(15)}, {SCALE_X(100), SCALE_Y(30)}}},
+    {&g_date_layer, {{0, SCALE_Y(45)}, {SCALE_X(110), SCALE_Y(20)}}},
+    {&g_weather_layer, {{0, SCALE_Y(15)}, {PBL_DISPLAY_WIDTH, SCALE_Y(105)}}},
+    // Down to the bottom edge, which rounding could miss.
+    {&g_calendar_layer, {{0, SCALE_Y(121)}, {PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT - SCALE_Y(121)}}},
 };
 
 /// @brief The number of ELEMENTS.

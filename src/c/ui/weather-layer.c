@@ -41,12 +41,14 @@ static TextLayer* s_condition_layer;
 /// @brief Implements UiLayer's create. The parts have fixed places within `frame`.
 static void create(GRect frame) {
   s_layer = layer_create(frame);
-  s_sun_times_layer = add_text_layer(s_layer, GRect(100, 0, 44, 30), FONT_KEY_GOTHIC_14, GTextAlignmentLeft);
-  s_updated_layer = add_text_layer(s_layer, GRect(115, 35, 29, 15), FONT_KEY_GOTHIC_14, GTextAlignmentRight);
-  s_temperature_layer = add_text_layer(s_layer, GRect(0, 50, 44, 30), FONT_KEY_GOTHIC_28_BOLD, GTextAlignmentLeft);
-  s_high_low_layer = add_text_layer(s_layer, GRect(45, 50, 54, 30), FONT_KEY_GOTHIC_14, GTextAlignmentLeft);
-  s_wind_layer = add_text_layer(s_layer, GRect(96, 50, 48, 45), FONT_KEY_GOTHIC_14, GTextAlignmentLeft);
-  s_condition_layer = add_text_layer(s_layer, GRect(5, 85, 95, 20), FONT_KEY_GOTHIC_14_BOLD, GTextAlignmentLeft);
+  s_sun_times_layer = add_text_layer(s_layer, GRect(SCALE_X(100), SCALE_Y(0), SCALE_X(44), SCALE_Y(30)), FONT_SMALL, GTextAlignmentLeft);
+  s_updated_layer = add_text_layer(s_layer, GRect(SCALE_X(115), SCALE_Y(35), SCALE_X(29), SCALE_Y(15)), FONT_SMALL, GTextAlignmentRight);
+  s_temperature_layer =
+      add_text_layer(s_layer, GRect(SCALE_X(0), SCALE_Y(50), SCALE_X(44), SCALE_Y(30)), FONT_KEY_GOTHIC_28_BOLD, GTextAlignmentLeft);
+  s_high_low_layer = add_text_layer(s_layer, GRect(SCALE_X(45), SCALE_Y(50), SCALE_X(54), SCALE_Y(30)), FONT_SMALL, GTextAlignmentLeft);
+  s_wind_layer = add_text_layer(s_layer, GRect(SCALE_X(96), SCALE_Y(50), SCALE_X(48), SCALE_Y(45)), FONT_SMALL, GTextAlignmentLeft);
+  s_condition_layer =
+      add_text_layer(s_layer, GRect(SCALE_X(5), SCALE_Y(85), SCALE_X(95), SCALE_Y(20)), FONT_SMALL_BOLD, GTextAlignmentLeft);
 }
 
 /// @brief Implements UiLayer's destroy.

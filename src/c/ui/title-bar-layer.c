@@ -12,9 +12,9 @@
 
 /// @brief Sizes of this file.
 enum {
-  BATTERY_TEXT_SIZE = 6,  ///< @brief "+100%" and its NUL.
-  BLUETOOTH_WIDTH = 50,   ///< @brief Width of the Bluetooth status, on the left.
-  BATTERY_WIDTH = 44,     ///< @brief Width of the battery status, on the right.
+  BATTERY_TEXT_SIZE = 6,          ///< @brief "+100%" and its NUL.
+  BLUETOOTH_WIDTH = SCALE_X(50),  ///< @brief Width of the Bluetooth status, on the left.
+  BATTERY_WIDTH = SCALE_X(44),    ///< @brief Width of the battery status, on the right.
 };
 
 /// @brief Holds the two layers below.
@@ -27,9 +27,9 @@ static TextLayer* s_battery_layer;
 /// @brief Implements UiLayer's create.
 static void create(GRect frame) {
   s_layer = layer_create(frame);
-  s_bluetooth_layer = add_text_layer(s_layer, GRect(0, 0, BLUETOOTH_WIDTH, frame.size.h), FONT_KEY_GOTHIC_14_BOLD, GTextAlignmentLeft);
+  s_bluetooth_layer = add_text_layer(s_layer, GRect(0, 0, BLUETOOTH_WIDTH, frame.size.h), FONT_SMALL_BOLD, GTextAlignmentLeft);
   s_battery_layer = add_text_layer(
-      s_layer, GRect((int16_t)(frame.size.w - BATTERY_WIDTH), 0, BATTERY_WIDTH, frame.size.h), FONT_KEY_GOTHIC_14, GTextAlignmentRight);
+      s_layer, GRect((int16_t)(frame.size.w - BATTERY_WIDTH), 0, BATTERY_WIDTH, frame.size.h), FONT_SMALL, GTextAlignmentRight);
 }
 
 /// @brief Implements UiLayer's destroy.

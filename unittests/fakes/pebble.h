@@ -74,6 +74,12 @@ typedef char const* GFont;
 #define FONT_KEY_GOTHIC_14_BOLD "GOTHIC_14_BOLD"
 /// @brief The small font.
 #define FONT_KEY_GOTHIC_14 "GOTHIC_14"
+/// @brief The small font of large displays.
+#define FONT_KEY_GOTHIC_18 "GOTHIC_18"
+/// @brief The bold small font of large displays.
+#define FONT_KEY_GOTHIC_18_BOLD "GOTHIC_18_BOLD"
+/// @brief Font of the time on large displays.
+#define FONT_KEY_BITHAM_42_BOLD "BITHAM_42_BOLD"
 /// @brief Font of the time.
 #define FONT_KEY_BITHAM_30_BLACK "BITHAM_30_BLACK"
 /// @brief Font of temperatures below zero.

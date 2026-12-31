@@ -10,6 +10,7 @@
 #include "messaging.h"
 #include "settings.h"
 #include "ui/title-bar-layer.h"
+#include "ui/ui-layer.h"
 #include "utils/attributes.h"
 #include "weather.h"
 
@@ -95,7 +96,7 @@ static void test_persisted(void** state) {
 
 /// @brief Runs the tests.
 int main(void) {
-  g_title_bar_layer.create(GRect(0, 0, 144, 15));
+  g_title_bar_layer.create(GRect(0, 0, PBL_DISPLAY_WIDTH, SCALE_Y(15)));
   struct CMUnitTest const tests[] = {
       cmocka_unit_test_setup(test_vibrates_on_change, reset),
       cmocka_unit_test_setup(test_vibrations_off, reset),

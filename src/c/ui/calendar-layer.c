@@ -15,8 +15,8 @@
 /// @brief Sizes and text positions of this file.
 enum {
   DAYS_PER_WEEK = 7,          ///< @brief Days in a week.
-  FIRST_DAY_X = 9,            ///< @brief Left edge of the first column.
-  DAY_WIDTH = 18,             ///< @brief Width of a column.
+  FIRST_DAY_X = SCALE_X(9),   ///< @brief Left edge of the first column.
+  DAY_WIDTH = SCALE_X(18),    ///< @brief Width of a column.
   CALENDAR_BUFFER_SIZE = 16,  ///< @brief Fits "Su\\n01\\n08", with room to spare for the compiler's format check.
   NOON_HOUR = 12,             ///< @brief Hour the dates are counted at.
 };
@@ -35,7 +35,7 @@ static void create(GRect frame) {
   text_layer_set_background_color(s_back_layer, GColorWhite);
   for (int i = 0; i < DAYS_PER_WEEK; ++i) {
     s_day_layers[i] = text_layer_create(GRect((int16_t)(FIRST_DAY_X + (DAY_WIDTH * i)), 0, DAY_WIDTH, frame.size.h));
-    text_layer_set_font(s_day_layers[i], fonts_get_system_font(FONT_KEY_GOTHIC_14));
+    text_layer_set_font(s_day_layers[i], fonts_get_system_font(FONT_SMALL));
     text_layer_set_text_alignment(s_day_layers[i], GTextAlignmentCenter);
     layer_add_child(text_layer_get_layer(s_back_layer), text_layer_get_layer(s_day_layers[i]));
   }

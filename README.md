@@ -16,7 +16,6 @@ This repo will be refactored again once a Pebble SDK with CMake support is relea
 
 - No weather: `src/c/constants.h` has a placeholder OpenWeatherMap key (`YOURKEYHERE`), also in the released builds, so the phone logs
   `HTTP status 401`. To get weather, replace it locally before building, and don't commit the key.
-- The layout is fixed at 144x168, so on emery (200x228) it only fills the top left corner.
 - The aplite screenshot can show the wrong date.
 
 ## LLM skills
@@ -50,7 +49,8 @@ In `src/c/`, where headers are included by their path from `src/c/`:
 - `yaww.c`: startup, shutdown and the clock ticks.
 - `ui/`: `main-window.c` places the elements on the window, one `*-layer.c` each: the title bar (Bluetooth and battery), the
   time, the date, the weather and the calendar. An element keeps its layers to itself and offers a `struct UiLayer`
-  (`ui-layer.h`) plus its own update functions.
+  (`ui-layer.h`) plus its own update functions. Positions are written for 144x168 and scaled to the display with
+  `SCALE_X()` and `SCALE_Y()`.
 - `weather.c`: the data of the last received weather, its persistence and its failed updates.
 - `messaging.c`: the messages with the phone. Their keys, and those of the persistent storage, are in `keys.h`.
 - `bluetooth.c`: the connection state and its vibrations.
@@ -142,7 +142,7 @@ The [cmocka](https://cmocka.org/) tests in `unittests/` cover the logger, the en
 settings, the weather, the Bluetooth state and the UI elements. `scripts/unittests.sh` (part of `poe test`) gets the
 dependencies of `conanfile.txt` with [Conan](https://conan.io/)
 (`scripts/conan-install.sh`), then builds and runs the tests on
-the host, with `unittests/fakes/` in place of the SDK. They use the `unittests` preset, which turns on
+the host, with `unittests/fakes/` in place of the SDK. The tests of the sources that use the SDK run twice, at 144x168 and at emery's 200x228. They use the `unittests` preset, which turns on
 `BUILD_TESTING`; CLion can use it too, after the script ran once. Everything goes into `build/`, including Conan's home
 (`build/conan2`), so `scripts/pebble.sh clean` removes it too. The first run, and the first after a clean, need the network.
 

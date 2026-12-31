@@ -11,6 +11,7 @@
 #include "ui/date-layer.h"
 #include "ui/time-layer.h"
 #include "ui/title-bar-layer.h"
+#include "ui/ui-layer.h"
 #include "ui/weather-layer.h"
 #include "utils/attributes.h"
 #include "weather.h"
@@ -47,10 +48,10 @@ static int reset(void** state) {
 /// @brief The connection state is shown inverted while disconnected, and the longest battery text fits.
 static void test_title_bar(void** state) {
   MAYBE_UNUSED(state);
-  g_title_bar_layer.create(GRect(0, 0, 144, 15));
+  g_title_bar_layer.create(GRect(0, 0, PBL_DISPLAY_WIDTH, SCALE_Y(15)));
   TextLayer const* bluetooth = child(&g_title_bar_layer, 0);
   TextLayer const* battery = child(&g_title_bar_layer, 1);
-  assert_int_equal(battery->layer.frame.origin.x, 100);
+  assert_int_equal(battery->layer.frame.origin.x + battery->layer.frame.size.w, PBL_DISPLAY_WIDTH);
   title_bar_layer_update_bluetooth(false);
   assert_string_equal(bluetooth->text, "NO-BT");
   assert_int_equal(bluetooth->background.argb, GColorWhite.argb);
@@ -67,7 +68,7 @@ static void test_title_bar(void** state) {
 /// @brief The time follows the watch's clock style.
 static void test_time(void** state) {
   MAYBE_UNUSED(state);
-  g_time_layer.create(GRect(0, 15, 100, 30));
+  g_time_layer.create(GRect(0, SCALE_Y(15), SCALE_X(100), SCALE_Y(30)));
   TextLayer const* text = (TextLayer const*)(void const*)g_time_layer.get_layer();
   time_layer_update(NOW);
   assert_string_equal(text->text, "13:05");
@@ -80,12 +81,12 @@ static void test_time(void** state) {
 /// @brief The longest date fits, above its underscore.
 static void test_date(void** state) {
   MAYBE_UNUSED(state);
-  g_date_layer.create(GRect(0, 45, 110, 20));
+  g_date_layer.create(GRect(0, SCALE_Y(45), SCALE_X(110), SCALE_Y(20)));
   Layer const* root = g_date_layer.get_layer();
   date_layer_update(NOW);
   assert_int_equal(root->child_count, 2);
   assert_string_equal(((TextLayer const*)(void const*)root->children[0])->text, "Wednesday Sep 30.");
-  assert_int_equal(root->children[1]->frame.origin.y, 18);
+  assert_int_equal(root->children[1]->frame.origin.y, SCALE_Y(18));
   g_date_layer.destroy();
 }
 
@@ -99,13 +100,19 @@ static void set_number(uint32_t key, int32_t number) {
 /// @brief The longest weather texts fit, and negative temperatures use the thinner font.
 static void test_weather(void** state) {
   MAYBE_UNUSED(state);
-  g_weather_layer.create(GRect(0, 15, 144, 105));
+  g_weather_layer.create(GRect(0, SCALE_Y(15), PBL_DISPLAY_WIDTH, SCALE_Y(105)));
   TextLayer const* sun_times = child(&g_weather_layer, 0);
   TextLayer const* updated = child(&g_weather_layer, 1);
   TextLayer const* temperature = child(&g_weather_layer, 2);
   TextLayer const* high_low = child(&g_weather_layer, 3);
   TextLayer const* wind = child(&g_weather_layer, 4);
   TextLayer const* condition = child(&g_weather_layer, 5);
+  Layer const* root = g_weather_layer.get_layer();
+  for (size_t i = 0; i < root->child_count; ++i) {
+    GRect const part = root->children[i]->frame;
+    assert_true(part.origin.x + part.size.w <= root->frame.size.w);
+    assert_true(part.origin.y + part.size.h <= root->frame.size.h);
+  }
   set_number(KEY_SUNRISE, (int32_t)NOW);
   set_number(KEY_SUNSET, (int32_t)NOW + 3600);
   set_number(KEY_TEMPERATURE, -100);
