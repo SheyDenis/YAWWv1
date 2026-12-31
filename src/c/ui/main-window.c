@@ -1,0 +1,68 @@
+/**
+ * @file main-window.c
+ * @author SheyDenis@users.noreply.github.com
+ * @brief The window of main-window.h: which element goes where.
+ * @date 12026-12-31
+ *
+ */
+
+#include "ui/main-window.h"
+
+#include "ui/calendar-layer.h"
+#include "ui/date-layer.h"
+#include "ui/time-layer.h"
+#include "ui/title-bar-layer.h"
+#include "ui/weather-layer.h"
+#include "utils/attributes.h"
+
+#include <pebble.h>
+
+/// @brief An element and its place in the window.
+struct Element {
+  struct UiLayer const* layer;  ///< @brief The element.
+  GRect frame;                  ///< @brief Where it goes.
+};
+
+/// @brief The window's elements, in drawing order.
+static struct Element const ELEMENTS[] = {
+    {&g_title_bar_layer, {{0, 0}, {144, 15}}},
+    {&g_time_layer, {{0, 15}, {100, 30}}},
+    {&g_date_layer, {{0, 45}, {110, 20}}},
+    {&g_weather_layer, {{0, 15}, {144, 105}}},
+    {&g_calendar_layer, {{0, 121}, {144, 47}}},
+};
+
+/// @brief The number of ELEMENTS.
+#define ELEMENT_COUNT (sizeof(ELEMENTS) / sizeof(ELEMENTS[0]))
+
+/// @brief Main window.
+static Window* s_main_window;
+
+/// @brief Creates the elements.
+static void load(Window* window) {
+  for (size_t i = 0; i < ELEMENT_COUNT; ++i) {
+    ELEMENTS[i].layer->create(ELEMENTS[i].frame);
+    layer_add_child(window_get_root_layer(window), ELEMENTS[i].layer->get_layer());
+  }
+}
+
+/// @brief Destroys the elements.
+static void unload(Window* window) {
+  MAYBE_UNUSED(window);
+  for (size_t i = ELEMENT_COUNT; i > 0; --i) {
+    ELEMENTS[i - 1].layer->destroy();
+  }
+}
+
+void main_window_create(void) {
+  s_main_window = window_create();
+  window_set_background_color(s_main_window, GColorBlack);
+  // Set handlers to manage the elements inside the Window
+  window_set_window_handlers(s_main_window, (WindowHandlers){.load = load, .unload = unload});
+  // Show the Window on the watch, with animated=false
+  window_stack_push(s_main_window, false);
+}
+
+void main_window_destroy(void) {
+  window_destroy(s_main_window);
+}

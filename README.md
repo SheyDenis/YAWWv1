@@ -43,6 +43,19 @@ uv run poe screenshots       # screenshots/, one per platform
 
 Use `scripts/pebble.sh` instead of `pebble`, so the SDK in the repo is used.
 
+### Code layout
+
+In `src/c/`, where headers are included by their path from `src/c/`:
+
+- `yaww.c`: startup, shutdown and the clock ticks.
+- `ui/`: `main-window.c` places the elements on the window, one `*-layer.c` each: the title bar (Bluetooth and battery), the
+  time, the date, the weather and the calendar. An element keeps its layers to itself and offers a `struct UiLayer`
+  (`ui-layer.h`) plus its own update functions.
+- `weather.c`: the data of the last received weather, its persistence and its failed updates.
+- `messaging.c`: the messages with the phone. Their keys, and those of the persistent storage, are in `keys.h`.
+- `bluetooth.c`: the connection state and its vibrations.
+- `utils/`: helpers, e.g. `clock.c` for the clock texts.
+
 ### Logging
 
 `src/c/logging.h` has `LOG_ERROR()`, `LOG_WARNING()`, `LOG_INFO()`, `LOG_DEBUG()` and `LOG_DEBUG_VERBOSE()`, filtered by
@@ -125,11 +138,11 @@ ruff (`ruff.toml`) and xenon cover the Python files, including `wscript`. mypy c
 The tests in `test/js/` cover `src/pkjs/` with Node's built-in test runner. The Pebble, XHR and geolocation APIs are mocked, so
 they need no SDK, emulator or network.
 
-The [cmocka](https://cmocka.org/) tests in `unittests/` cover the C sources that don't depend on the watch, currently the
-logger, the environment variables, the units and the settings. `scripts/unittests.sh` (part of `poe test`) gets the
+The [cmocka](https://cmocka.org/) tests in `unittests/` cover the logger, the environment variables, the units, the
+settings, the weather, the Bluetooth state and the UI elements. `scripts/unittests.sh` (part of `poe test`) gets the
 dependencies of `conanfile.txt` with [Conan](https://conan.io/)
 (`scripts/conan-install.sh`), then builds and runs the tests on
-the host, with `unittests/fakes/pebble.h` in place of the SDK's header. They use the `unittests` preset, which turns on
+the host, with `unittests/fakes/` in place of the SDK. They use the `unittests` preset, which turns on
 `BUILD_TESTING`; CLion can use it too, after the script ran once. Everything goes into `build/`, including Conan's home
 (`build/conan2`), so `scripts/pebble.sh clean` removes it too. The first run, and the first after a clean, need the network.
 

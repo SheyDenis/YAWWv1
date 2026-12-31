@@ -1,7 +1,8 @@
 /**
  * @file pebble.h
  * @author SheyDenis@users.noreply.github.com
- * @brief The parts of the SDK's pebble.h that the unit tested sources use. Each test implements app_log().
+ * @brief The parts of the SDK's pebble.h that the unit tested sources use. fakes/pebble.c implements them, apart from app_log(),
+ * which each test does.
  *
  */
 
@@ -9,7 +10,10 @@
 #define YAWW_FAKE_PEBBLE_H_
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
+#include <string.h>
+#include <time.h>
 
 /// @brief The SDK's log levels.
 typedef enum {
@@ -22,5 +26,160 @@ typedef enum {
 
 /// @brief The SDK's printf style logging, implemented by each test.
 void app_log(uint8_t log_level, char const* src_filename, int src_line_number, char const* fmt, ...);
+
+/// @brief Seconds in a minute.
+#define SECONDS_PER_MINUTE 60
+/// @brief Seconds in a day.
+#define SECONDS_PER_DAY 86400
+
+/// @brief A position.
+typedef struct {
+  int16_t x;  ///< @brief Left edge.
+  int16_t y;  ///< @brief Top edge.
+} GPoint;
+
+/// @brief A size.
+typedef struct {
+  int16_t w;  ///< @brief Width.
+  int16_t h;  ///< @brief Height.
+} GSize;
+
+/// @brief A rectangle.
+typedef struct {
+  GPoint origin;  ///< @brief Top left corner.
+  GSize size;     ///< @brief Size.
+} GRect;
+
+/// @brief A GRect from its position and size.
+#define GRect(x, y, w, h) ((GRect){{(x), (y)}, {(w), (h)}})
+
+/// @brief A color.
+typedef struct {
+  uint8_t argb;  ///< @brief The SDK's encoding.
+} GColor;
+
+/// @brief Black.
+#define GColorBlack ((GColor){0xC0})
+/// @brief White.
+#define GColorWhite ((GColor){0xFF})
+/// @brief Transparent.
+#define GColorClear ((GColor){0x00})
+
+/// @brief A font, here its key.
+typedef char const* GFont;
+
+/// @brief Font of the Bluetooth status and the condition.
+#define FONT_KEY_GOTHIC_14_BOLD "GOTHIC_14_BOLD"
+/// @brief The small font.
+#define FONT_KEY_GOTHIC_14 "GOTHIC_14"
+/// @brief Font of the time.
+#define FONT_KEY_BITHAM_30_BLACK "BITHAM_30_BLACK"
+/// @brief Font of temperatures below zero.
+#define FONT_KEY_GOTHIC_28 "GOTHIC_28"
+/// @brief Font of the other temperatures.
+#define FONT_KEY_GOTHIC_28_BOLD "GOTHIC_28_BOLD"
+
+/// @brief Returns `key`.
+GFont fonts_get_system_font(char const* key);
+
+/// @brief Where text is aligned.
+typedef enum {
+  GTextAlignmentLeft,    ///< @brief Left.
+  GTextAlignmentCenter,  ///< @brief Center.
+  GTextAlignmentRight,   ///< @brief Right.
+} GTextAlignment;
+
+/// @brief The most children a fake layer holds.
+#define FAKE_MAX_CHILDREN 8
+
+/// @brief A layer, which tests may look into.
+typedef struct Layer {
+  GRect frame;                                ///< @brief Its place in the parent.
+  struct Layer* children[FAKE_MAX_CHILDREN];  ///< @brief Its children, in the order added.
+  size_t child_count;                         ///< @brief How many children there are.
+} Layer;
+
+/// @brief A text layer. Its Layer comes first, so a test can cast that back to the TextLayer.
+typedef struct {
+  Layer layer;               ///< @brief The layer itself.
+  char const* text;          ///< @brief The text, not copied, as in the SDK.
+  GColor background;         ///< @brief Background color.
+  GColor color;              ///< @brief Text color.
+  GFont font;                ///< @brief Font.
+  GTextAlignment alignment;  ///< @brief Alignment.
+} TextLayer;
+
+/// @brief A new layer.
+Layer* layer_create(GRect frame);
+/// @brief Frees a layer.
+void layer_destroy(Layer* layer);
+/// @brief Adds `child` to `parent`.
+void layer_add_child(Layer* parent, Layer* child);
+/// @brief A new text layer.
+TextLayer* text_layer_create(GRect frame);
+/// @brief Frees a text layer.
+void text_layer_destroy(TextLayer* text_layer);
+/// @brief The text layer's Layer.
+Layer* text_layer_get_layer(TextLayer* text_layer);
+/// @brief Sets the text.
+void text_layer_set_text(TextLayer* text_layer, char const* text);
+/// @brief Sets the background color.
+void text_layer_set_background_color(TextLayer* text_layer, GColor color);
+/// @brief Sets the text color.
+void text_layer_set_text_color(TextLayer* text_layer, GColor color);
+/// @brief Sets the font.
+void text_layer_set_font(TextLayer* text_layer, GFont font);
+/// @brief Sets the alignment.
+void text_layer_set_text_alignment(TextLayer* text_layer, GTextAlignment alignment);
+
+/// @brief The battery's state.
+typedef struct {
+  uint8_t charge_percent;  ///< @brief Charge, in percent.
+  bool is_charging;        ///< @brief Whether it is charging.
+} BatteryChargeState;
+
+/// @brief A value of a message.
+typedef struct {
+  uint32_t key;  ///< @brief The message key.
+
+  /// @brief The value.
+  union {
+    char const* cstring;  ///< @brief As a string.
+    int32_t int32;        ///< @brief As a number.
+  } value[1];             ///< @brief An array, to be read with `->` as in the SDK.
+} Tuple;
+
+/// @brief Whether `key` was written.
+bool persist_exists(uint32_t key);
+/// @brief Reads up to `size` bytes, returns how many.
+int persist_read_data(uint32_t key, void* buffer, size_t size);
+/// @brief Reads a string, truncated to `size`, returns its size.
+int persist_read_string(uint32_t key, char* buffer, size_t size);
+/// @brief Reads a bool.
+bool persist_read_bool(uint32_t key);
+/// @brief Writes bytes.
+int persist_write_data(uint32_t key, void const* data, size_t size);
+/// @brief Writes a string.
+int persist_write_string(uint32_t key, char const* text);
+/// @brief Writes a bool.
+int persist_write_bool(uint32_t key, bool value);
+
+/// @brief Whether the watch is set to the 24 hour clock: fake_24h_style.
+bool clock_is_24h_style(void);
+/// @brief Counts into fake_short_pulses.
+void vibes_short_pulse(void);
+/// @brief Counts into fake_double_pulses.
+void vibes_double_pulse(void);
+/// @brief Returns fake_connected.
+bool bluetooth_connection_service_peek(void);
+
+extern bool fake_24h_style;     ///< @brief What clock_is_24h_style() returns.
+extern bool fake_connected;     ///< @brief What bluetooth_connection_service_peek() returns.
+extern int fake_short_pulses;   ///< @brief Short vibrations so far.
+extern int fake_double_pulses;  ///< @brief Double vibrations so far.
+extern int fake_live_layers;    ///< @brief Layers created and not destroyed.
+
+/// @brief Empties the persistent storage and resets the fake_* variables, apart from fake_live_layers.
+void fake_reset(void);
 
 #endif  // YAWW_FAKE_PEBBLE_H_

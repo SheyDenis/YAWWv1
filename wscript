@@ -66,7 +66,7 @@ def build(ctx):
         ctx.env = ctx.all_envs[platform]
         ctx.set_group(ctx.env.PLATFORM_NAME)
         app_elf = f'{ctx.env.BUILD_DIR}/pebble-app.elf'
-        ctx.pbl_build(source=ctx.path.ant_glob('src/c/**/*.c'), target=app_elf, bin_type='app')
+        ctx.pbl_build(source=ctx.path.ant_glob('src/c/**/*.c'), target=app_elf, bin_type='app', includes=['src/c'])
 
         if build_worker:
             worker_elf = f'{ctx.env.BUILD_DIR}/pebble-worker.elf'
