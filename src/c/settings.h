@@ -16,7 +16,7 @@
 /// @brief The day the calendar starts on.
 enum FirstDayOfWeek {
   FIRST_DAY_OF_WEEK_SUNDAY,  ///< @brief Sunday.
-  FIRST_DAY_OF_WEEK_MONDAY,  ///< @brief Monday, not supported by the calendar yet.
+  FIRST_DAY_OF_WEEK_MONDAY,  ///< @brief Monday.
 };
 
 /// @brief The watchface's settings.

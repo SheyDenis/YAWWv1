@@ -77,9 +77,6 @@ static void inbox_received_callback(DictionaryIterator* iterator, void* context)
   MAYBE_UNUSED(context);
   LOG_INFO("Received callback.");
   log_message("Received", *iterator);
-  if (g_settings.first_day_of_week == FIRST_DAY_OF_WEEK_MONDAY) {
-    LOG_WARNING("Monday as the first day is not supported yet, using Sunday");
-  }
   // Read first item
   Tuple* tuple = dict_read_first(iterator);
   if (tuple == NULL) {

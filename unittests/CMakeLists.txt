@@ -53,5 +53,6 @@ ENDFUNCTION()
 
 ADD_PEBBLE_TEST(test_weather weather.c utils/clock.c settings.c units.c)
 ADD_PEBBLE_TEST(test_bluetooth bluetooth.c weather.c ui/title-bar-layer.c ui/ui-layer.c utils/clock.c settings.c units.c)
-ADD_PEBBLE_TEST(test_layers ui/ui-layer.c ui/calendar-layer.c ui/date-layer.c ui/time-layer.c ui/title-bar-layer.c
+ADD_PEBBLE_TEST(test_calendar ui/calendar-layer.c ui/ui-layer.c settings.c units.c)
+ADD_PEBBLE_TEST(test_layers ui/ui-layer.c ui/date-layer.c ui/time-layer.c ui/title-bar-layer.c
                 ui/weather-layer.c weather.c utils/clock.c settings.c units.c)

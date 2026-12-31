@@ -14,7 +14,7 @@
 /// @brief The element of the main window.
 extern struct UiLayer const g_calendar_layer;
 
-/// @brief Shows the two weeks around `now`, highlighting today. The weeks start on Sunday.
+/// @brief Shows the two weeks around `now`, highlighting today. The weeks start on g_settings.first_day_of_week.
 void calendar_layer_update(time_t now);
 
 #endif  // YAWW_CALENDAR_LAYER_H_

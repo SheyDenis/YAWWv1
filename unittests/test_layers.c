@@ -8,7 +8,6 @@
 
 #include "keys.h"
 #include "settings.h"
-#include "ui/calendar-layer.h"
 #include "ui/date-layer.h"
 #include "ui/time-layer.h"
 #include "ui/title-bar-layer.h"
@@ -140,22 +139,6 @@ static void test_weather(void** state) {
   g_weather_layer.destroy();
 }
 
-/// @brief Two weeks across a month boundary, with today highlighted.
-static void test_calendar(void** state) {
-  MAYBE_UNUSED(state);
-  g_calendar_layer.create(GRect(0, 121, 144, 47));
-  Layer const* root = g_calendar_layer.get_layer();
-  calendar_layer_update(NOW);
-  char const* const expected[] = {"Su\n27\n04", "Mo\n28\n05", "Tu\n29\n06", "We\n30\n07", "Th\n01\n08", "Fr\n02\n09", "Sa\n03\n10"};
-  assert_int_equal(root->child_count, 7);
-  for (size_t i = 0; i < root->child_count; ++i) {
-    TextLayer const* day = (TextLayer const*)(void const*)root->children[i];
-    assert_string_equal(day->text, expected[i]);
-    assert_int_equal(day->background.argb, i == 3 ? GColorBlack.argb : GColorClear.argb);
-  }
-  g_calendar_layer.destroy();
-}
-
 /// @brief Runs the tests.
 int main(void) {
   setenv("TZ", "UTC", 1);
@@ -164,7 +147,6 @@ int main(void) {
       cmocka_unit_test_setup(test_time, reset),
       cmocka_unit_test_setup(test_date, reset),
       cmocka_unit_test_setup(test_weather, reset),
-      cmocka_unit_test_setup(test_calendar, reset),
   };
   int const failed = cmocka_run_group_tests(tests, NULL, NULL);
   // Every element destroys all the layers it created.

@@ -29,6 +29,8 @@ void app_log(uint8_t log_level, char const* src_filename, int src_line_number, c
 
 /// @brief Seconds in a minute.
 #define SECONDS_PER_MINUTE 60
+/// @brief Seconds in an hour.
+#define SECONDS_PER_HOUR 3600
 /// @brief Seconds in a day.
 #define SECONDS_PER_DAY 86400
 
