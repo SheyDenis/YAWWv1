@@ -52,7 +52,7 @@ In `src/c/`, where headers are included by their path from `src/c/`:
   `SCALE_X()` and `SCALE_Y()`.
 - `weather.c`: the data of the last received weather, its persistence and its failed updates.
 - `settings.c`: the settings, their validation and persistence.
-- `messaging.c`: the messages with the phone. Their keys, and those of the persistent storage, are in `keys.h`.
+- `messaging.c`: the messages with the phone. Their keys, and those of the persistent storage, are in `keys.h`, the message keys' names in `keys.c`.
 - `bluetooth.c`: the connection state and its vibrations.
 - `utils/`: helpers, e.g. `clock.c` for the clock texts and `pebble-strings.c` for the names of the SDK's enums in the logs.
 

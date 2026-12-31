@@ -31,13 +31,14 @@ enum {
  * Takes a copy of the iterator, so the caller's read position stays put.
  */
 static void log_message(char const* label, DictionaryIterator iterator) {
-  for (Tuple* tuple = dict_read_first(&iterator); tuple != NULL; tuple = dict_read_next(&iterator)) {
+  for (Tuple const* tuple = dict_read_first(&iterator); tuple != NULL; tuple = dict_read_next(&iterator)) {
+    char const* name = message_key_to_string((enum MessageKey)tuple->key);
     if (tuple->type != TUPLE_CSTRING) {
-      LOG_DEBUG("%s: %d = %d", label, (int)tuple->key, (int)tuple->value->int32);
+      LOG_DEBUG("%s: %d (%s) = %d", label, (int)tuple->key, name, (int)tuple->value->int32);
       continue;
     }
     char const* value = tuple->key == KEY_API_KEY ? mask_api_key(tuple->value->cstring) : tuple->value->cstring;
-    LOG_DEBUG("%s: %d = %s", label, (int)tuple->key, value);
+    LOG_DEBUG("%s: %d (%s) = %s", label, (int)tuple->key, name, value);
   }
 }
 

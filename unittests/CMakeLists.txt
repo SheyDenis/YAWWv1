@@ -65,7 +65,7 @@ ADD_PEBBLE_TEST(test-layers ui/ui-layer.c ui/date-layer.c ui/time-layer.c ui/tit
                 ui/weather-layer.c weather.c utils/clock.c settings.c units.c logging.c)
 ADD_PEBBLE_TEST(test-main-window ui/main-window.c ui/ui-layer.c ui/calendar-layer.c ui/date-layer.c ui/time-layer.c
                 ui/title-bar-layer.c ui/weather-layer.c weather.c utils/clock.c settings.c units.c logging.c)
-ADD_PEBBLE_TEST(test-messaging messaging.c logging.c utils/pebble-strings.c ui/ui-layer.c
+ADD_PEBBLE_TEST(test-messaging messaging.c keys.c logging.c utils/pebble-strings.c ui/ui-layer.c
                 ui/weather-layer.c ui/calendar-layer.c weather.c utils/clock.c settings.c units.c)
 # int32_t is long on the watch, where the casts to int of messaging.c and settings.c are needed, but int on the host.
 SET_SOURCE_FILES_PROPERTIES("${PROJECT_SOURCE_DIR}/src/c/messaging.c" "${PROJECT_SOURCE_DIR}/src/c/settings.c"

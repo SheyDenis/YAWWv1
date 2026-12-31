@@ -36,6 +36,9 @@ enum MessageKey {
   KEY_TIMEOUT = 99,                  ///< @brief The phone failed to get the location, or timed out.
 };
 
+/// @brief The enumerator's name, e.g. "KEY_WIND". A value outside the enum is logged and gives "UNKNOWN".
+char const* message_key_to_string(enum MessageKey key);
+
 /// @brief The keys of the persistent storage. Don't change the numbers: stored data would no longer be found.
 enum PersistKey {
   PERSIST_KEY_CONDITION = KEY_CONDITION,  ///< @brief Weather condition.
