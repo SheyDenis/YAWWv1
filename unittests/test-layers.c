@@ -157,8 +157,17 @@ static void test_weather(void** state) {
   set_number(KEY_TEMPERATURE, -200);
   weather_layer_update();
   assert_string_equal((char const*)(void const*)temperature->font, FONT_TEMPERATURE);
-  weather_layer_set_highlighted(true);
+  while (weather_can_retry()) {
+    weather_add_failure();
+  }
+  weather_layer_update();
   assert_int_equal(updated->background.argb, GColorWhite.argb);
+  weather_mark_pending();  // Still old: stays highlighted.
+  weather_layer_update();
+  assert_int_equal(updated->background.argb, GColorWhite.argb);
+  weather_mark_updated(NOW);
+  weather_layer_update();
+  assert_int_equal(updated->background.argb, GColorClear.argb);
   g_weather_layer.destroy();
 }
 

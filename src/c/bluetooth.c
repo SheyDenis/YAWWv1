@@ -9,7 +9,6 @@
 #include "bluetooth.h"
 
 #include "keys.h"
-#include "messaging.h"
 #include "settings.h"
 #include "ui/title-bar-layer.h"
 #include "weather.h"
@@ -36,13 +35,8 @@ void bluetooth_update(bool connected) {
       if (g_settings.vibrate_on_connect) {
         vibes_short_pulse();
       }
-      //			s_fail_retry = 0;  // Doesn't compile: s_fail_retry is disabled, see messaging.c.
       if (weather_has_failed()) {
-        weather_add_failure();
-        // Not used: the next tick fetches the weather anyway, as it has failed.
-        if (false) {
-          messaging_request_weather();
-        }
+        weather_mark_pending();  // Allows immediate retries again.
       }
     }
   } else if (g_settings.vibrate_on_disconnect && s_connection_status) {

@@ -16,12 +16,10 @@
 #include "ui/time-layer.h"
 #include "ui/title-bar-layer.h"
 #include "ui/weather-layer.h"
+#include "utils/attributes.h"
 #include "weather.h"
 
 #include <pebble.h>
-
-/// @brief Unused.
-#define DEBUG 0
 
 /// @brief Sizes of this file.
 enum {
@@ -47,7 +45,7 @@ static void update_time(void) {
 
 /// @brief Updates the time, and at its times the date, calendar and weather.
 static void tick_handler(struct tm* tick_time, TimeUnits units_changed) {
-  (void)units_changed;
+  MAYBE_UNUSED(units_changed);
   struct tm tick = *tick_time;
   update_time();
 
@@ -63,14 +61,13 @@ static void tick_handler(struct tm* tick_time, TimeUnits units_changed) {
     if (bluetooth_check()) {
       messaging_request_weather();
     } else {
-      weather_add_failure();
+      messaging_weather_failed();
     }
   }
 }
 
 /// @brief Creates the window, subscribes to the services and requests the weather if it is stale.
 static void init(void) {
-  init_logger();
   LOG_INFO("Watchface started");
   log_settings();
   main_window_create();
@@ -97,14 +94,12 @@ static void init(void) {
       weather_mark_pending();
       messaging_request_weather();
     } else {
-      weather_add_failure();
-      // Not used: highlighting old weather was turned off.
-      if (false) {
-        weather_layer_set_highlighted(true);
-      }
+      messaging_weather_failed();
     }
   }
-  light_enable_interaction();  // Turn on the light when the watchface is started
+  if (g_settings.light_on_start) {
+    light_enable_interaction();
+  }
 }
 
 /// @brief Persists the connection state and releases the services and the window.

@@ -9,9 +9,8 @@
  * @endcode
  * Read the output with `scripts/pebble.sh logs`, or pass `--logs` to `install`.
  *
- * The level can be changed at run time with g_logger.set_log_level(). init_logger() turns logging off for good if
- * ENV_VAR_DISABLE_LOGGING is true. The arguments of a filtered out LOG_*() are still evaluated. Direct APP_LOG()
- * calls are not affected.
+ * The level can be changed at run time with g_logger.set_log_level(). The arguments of a filtered out LOG_*() are still evaluated. Direct
+ * APP_LOG() calls are not affected.
  * @date 12026-12-14
  *
  */
@@ -33,8 +32,6 @@ enum LogLevel {
 
 /// @brief Logs a printf style message, with the signature of app_log().
 typedef void (*log_func)(uint8_t log_level, char const* src_filename, int src_line_number, char const* fmt, ...);
-/// @brief Whether the current level lets `level` through.
-typedef bool (*logger_is_enabled_func)(enum LogLevel level);
 /// @brief The current level.
 typedef enum LogLevel (*log_level_func)(void);
 /// @brief Changes the current level.
@@ -53,19 +50,14 @@ struct Logger {
   /// @brief Like log_error, for LOG_DEBUG_VERBOSE().
   log_func log_verbose;
 
-  /// @brief Whether the current level lets `level` through.
-  logger_is_enabled_func logger_is_enabled;
   /// @brief The current level.
   log_level_func log_level;
-  /// @brief Ignored once init_logger() turned logging off.
+  /// @brief Changes the level.
   set_log_level_func set_log_level;
 };
 
 /// @brief The global logger. Starts at DEFAULT_LOG_LEVEL, change it with g_logger.set_log_level().
 extern struct Logger g_logger;
-
-/// @brief Applies ENV_VAR_DISABLE_LOGGING: if true, sets the level to OFF for good. Call once, before logging.
-void init_logger(void);
 
 /// @brief The level's name, e.g. "WARN".
 char const* log_level_to_string(enum LogLevel level);

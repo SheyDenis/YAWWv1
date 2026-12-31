@@ -60,7 +60,7 @@ In `src/c/`, where headers are included by their path from `src/c/`:
 
 `src/c/logging.h` has `LOG_ERROR()`, `LOG_WARNING()`, `LOG_INFO()`, `LOG_DEBUG()` and `LOG_DEBUG_VERBOSE()`, filtered by
 the level of `g_logger`, which starts at `DEFAULT_LOG_LEVEL` (debug, in `src/c/constants.h`) and is changed with
-`g_logger.set_log_level()`. `init_logger()` turns logging off if the `DISABLE_LOGGING` environment variable is true. Use the
+`g_logger.set_log_level()`. Use the
 macros instead of `APP_LOG()`. Read the output with `scripts/pebble.sh logs`.
 
 The phone code logs with `src/pkjs/log.js`: `log.error()`, `log.warn()`, `log.info()`, `log.debug()` and `log.verbose()`,
@@ -75,18 +75,14 @@ watchface (`*_to_display()`). The defaults, Celsius and meters per second, are i
 ### Settings
 
 `src/c/settings.h` holds the settings in the `g_settings` singleton: the OpenWeatherMap API key, the units, the calendar's
-first day, the vibrations and the weather update interval. Their defaults are in `src/c/constants.h`, and they are not saved on
+first day, the vibrations, the backlight at startup, the highlighting of old weather, the retries and the weather update
+interval. Their defaults are in `src/c/constants.h`, and they are not saved on
 the watch. `dump_settings_to_string()` formats them for the logs, with the key masked; the watchface logs it at startup at
 debug level. The calendar starts on Sunday, or on Monday with `DEFAULT_FIRST_DAY_OF_WEEK`.
 
 With each weather request the watch sends the phone the API key, the units and its log level. The phone converts the
 weather to those units, and both sides log their messages at debug level, with the key masked. The key is the
 `DEFAULT_OPEN_WEATHER_MAP_API_KEY` of `src/c/constants.h`.
-
-### Environment variables
-
-`src/c/utils/env-vars.h` reads them with a default: `has_env_var()`, `get_env_var_bool()` and `get_env_var_str()`. The names are
-its `ENV_VAR_*` macros. The watch has no environment to set, so there the defaults always apply.
 
 ### Unused variables
 
@@ -142,11 +138,11 @@ ruff (`ruff.toml`) and xenon cover the Python files, including `wscript`. mypy c
 The tests in `test/js/` cover `src/pkjs/` with Node's built-in test runner. The Pebble, XHR and geolocation APIs are mocked, so
 they need no SDK, emulator or network.
 
-The [cmocka](https://cmocka.org/) tests in `unittests/` cover the logger, the environment variables, the units, the
+The [cmocka](https://cmocka.org/) tests in `unittests/` cover the logger, the units, the
 settings, the weather, the messages with the phone, the Bluetooth state, the UI elements and their order in the window. `scripts/unittests.sh` (part of `poe test`) gets the
 dependencies of `conanfile.txt` with [Conan](https://conan.io/)
 (`scripts/conan-install.sh`), then builds and runs the tests on
-the host. The sources that use the SDK compile against its real `pebble.h`, with `unittests/fakes/` mocking the functions. Those tests run twice, as for basalt (144x168) and emery (200x228). They use the `unittests` preset, which turns on
+the host. The sources that use the SDK compile against its real `pebble.h`, with `unittests/fakes/` mocking the functions. Those tests run twice, as for basalt (144x168) and emery (200x228). All of them are built with AddressSanitizer and UndefinedBehaviorSanitizer. They use the `unittests` preset, which turns on
 `BUILD_TESTING`; CLion can use it too, after the script ran once. Everything goes into `build/`, including Conan's home
 (`build/conan2`), so `scripts/pebble.sh clean` removes it too. The first run, and the first after a clean, need the network.
 

@@ -16,7 +16,7 @@
 /// @brief Sizes of this file.
 enum {
   /// @brief Size of the dump_settings_to_string() buffer: the longest dump and its terminating NUL.
-  DUMP_BUFFER_SIZE = 384,
+  DUMP_BUFFER_SIZE = 512,
 };
 
 Settings g_settings = {
@@ -27,6 +27,9 @@ Settings g_settings = {
     .vibrate_on_connect = DEFAULT_VIBRATE_ON_CONNECT,
     .vibrate_on_disconnect = DEFAULT_VIBRATE_ON_DISCONNECT,
     .vibrate_on_error = DEFAULT_VIBRATE_ON_ERROR,
+    .light_on_start = DEFAULT_LIGHT_ON_START,
+    .highlight_old_weather = DEFAULT_HIGHLIGHT_OLD_WEATHER,
+    .weather_max_retries = DEFAULT_WEATHER_MAX_RETRIES,
     .vibrate_chime_interval = DEFAULT_VIBRATE_CHIME_INTERVAL,
     .weather_update_interval = DEFAULT_WEATHER_UPDATE_INTERVAL,
 };
@@ -56,6 +59,7 @@ char const* dump_settings_to_string(Settings const* settings) {
            sizeof(buffer),
            "{\"api_key\": \"%s\", \"temperature_unit\": \"%s\", \"wind_unit\": \"%s\", \"first_day_of_week\": \"%s\", "
            "\"vibrate_on_connect\": %s, \"vibrate_on_disconnect\": %s, \"vibrate_on_error\": %s, "
+           "\"light_on_start\": %s, \"highlight_old_weather\": %s, \"weather_max_retries\": %d, "
            "\"vibrate_chime_interval\": %d, \"weather_update_interval\": %d}",
            mask_api_key(settings->api_key),
            temperature_unit_to_string(settings->temperature_unit),
@@ -64,6 +68,9 @@ char const* dump_settings_to_string(Settings const* settings) {
            bool_to_string(settings->vibrate_on_connect),
            bool_to_string(settings->vibrate_on_disconnect),
            bool_to_string(settings->vibrate_on_error),
+           bool_to_string(settings->light_on_start),
+           bool_to_string(settings->highlight_old_weather),
+           settings->weather_max_retries,
            settings->vibrate_chime_interval,
            settings->weather_update_interval);
   return buffer;

@@ -33,8 +33,14 @@ typedef struct Settings {
   bool vibrate_on_connect;
   /// @brief Vibrate when Bluetooth disconnects.
   bool vibrate_on_disconnect;
-  /// @brief Vibrate when fetching the weather fails.
+  /// @brief Vibrate once the retries of a failed weather update are used up.
   bool vibrate_on_error;
+  /// @brief Turn the backlight on when the watchface starts.
+  bool light_on_start;
+  /// @brief Highlight the update time once the retries of a failed update are used up.
+  bool highlight_old_weather;
+  /// @brief Failed updates after which there are no immediate retries.
+  int weather_max_retries;
   /// @brief Vibrate every this many minutes, 0 to never.
   int vibrate_chime_interval;
   /// @brief How often to update the weather, in minutes.

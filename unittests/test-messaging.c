@@ -141,6 +141,26 @@ static void test_message_failures(void** state) {
   assert_int_equal(weather_data()->failed_count, 2);
 }
 
+/// @brief Using up the retries vibrates once, if set to.
+static void test_vibrates_on_error(void** state) {
+  MAYBE_UNUSED(state);
+  g_settings.vibrate_on_error = true;
+  for (int i = 0; i < g_settings.weather_max_retries + 2; ++i) {
+    messaging_weather_failed();
+  }
+  g_settings.vibrate_on_error = false;
+  assert_int_equal(fake_long_pulses, 1);
+}
+
+/// @brief Nothing is retried while disconnected.
+static void test_no_retry_disconnected(void** state) {
+  MAYBE_UNUSED(state);
+  fake_connected = false;
+  messaging_weather_failed();
+  assert_int_equal(fake_sends, 0);
+  assert_true(weather_has_failed());
+}
+
 /// @brief Runs the tests.
 int main(void) {
   setenv("TZ", "UTC", 1);
@@ -153,6 +173,8 @@ int main(void) {
       cmocka_unit_test_setup(test_receive_empty, reset),
       cmocka_unit_test_setup(test_timeout_retries, reset),
       cmocka_unit_test_setup(test_message_failures, reset),
+      cmocka_unit_test_setup(test_vibrates_on_error, reset),
+      cmocka_unit_test_setup(test_no_retry_disconnected, reset),
   };
   int const failed = cmocka_run_group_tests(tests, NULL, NULL);
   g_weather_layer.destroy();

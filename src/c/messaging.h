@@ -15,4 +15,10 @@ void messaging_open(void);
 /// @brief Asks the phone for the weather.
 void messaging_request_weather(void);
 
+/**
+ * @brief Counts a failed weather update, and retries at once while connected and there weren't too many. Vibrates, if set
+ * to, when the last retry is used up.
+ */
+void messaging_weather_failed(void);
+
 #endif  // YAWW_MESSAGING_H_

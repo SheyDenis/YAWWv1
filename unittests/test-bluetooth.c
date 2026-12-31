@@ -7,7 +7,6 @@
  */
 
 #include "bluetooth.h"
-#include "messaging.h"
 #include "settings.h"
 #include "ui/title-bar-layer.h"
 #include "ui/ui-layer.h"
@@ -26,11 +25,6 @@ void app_log(uint8_t log_level, char const* src_filename, int src_line_number, c
   MAYBE_UNUSED(src_filename);
   MAYBE_UNUSED(src_line_number);
   MAYBE_UNUSED(fmt);
-}
-
-/// @brief bluetooth.c only calls it from disabled code, which the compiler may still emit.
-void messaging_request_weather(void) {
-  fail();
 }
 
 /// @brief Test setup: connected, with the default settings.
@@ -67,19 +61,18 @@ static void test_vibrations_off(void** state) {
   assert_int_equal(fake_double_pulses, 0);
 }
 
-/// @brief Reconnecting with failed weather counts one more failure.
-static void test_reconnect_counts_failure(void** state) {
+/// @brief Reconnecting with failed weather allows the retries again.
+static void test_reconnect_resets_retries(void** state) {
   MAYBE_UNUSED(state);
   weather_mark_pending();
-  for (int i = 1; i < 9; ++i) {
+  for (int i = 0; i < g_settings.weather_max_retries; ++i) {
     weather_add_failure();
   }
-  bluetooth_update(false);
-  bluetooth_update(true);  // The 10th failure, the last that can retry.
-  assert_true(weather_can_retry());
+  assert_false(weather_can_retry());
   bluetooth_update(false);
   bluetooth_update(true);
-  assert_false(weather_can_retry());
+  assert_true(weather_can_retry());
+  assert_int_equal(weather_data()->failed_count, 1);
 }
 
 /// @brief The state survives a restart, so a disconnect isn't reported twice.
@@ -101,7 +94,7 @@ int main(void) {
   struct CMUnitTest const tests[] = {
       cmocka_unit_test_setup(test_vibrates_on_change, reset),
       cmocka_unit_test_setup(test_vibrations_off, reset),
-      cmocka_unit_test_setup(test_reconnect_counts_failure, reset),
+      cmocka_unit_test_setup(test_reconnect_resets_retries, reset),
       cmocka_unit_test_setup(test_persisted, reset),
   };
   int const failed = cmocka_run_group_tests(tests, NULL, NULL);

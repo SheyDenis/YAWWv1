@@ -138,6 +138,12 @@ static void update_condition(char const* condition) {
   text_layer_set_text(s_condition_layer, buffer);
 }
 
+/// @brief Shows the update time black on white while highlighted, to mark old weather.
+static void set_highlighted(bool highlighted) {
+  text_layer_set_background_color(s_updated_layer, highlighted ? GColorWhite : GColorClear);
+  text_layer_set_text_color(s_updated_layer, highlighted ? GColorBlack : GColorWhite);
+}
+
 void weather_layer_update(void) {
   struct WeatherData const* weather = weather_data();
   update_sun_times(weather->sunrise, weather->sunset);
@@ -146,9 +152,10 @@ void weather_layer_update(void) {
   update_condition(weather_condition());
   // Not copied: it is weather.c's buffer.
   text_layer_set_text(s_updated_layer, weather_updated_text());
-}
-
-void weather_layer_set_highlighted(bool highlighted) {
-  text_layer_set_background_color(s_updated_layer, highlighted ? GColorWhite : GColorClear);
-  text_layer_set_text_color(s_updated_layer, highlighted ? GColorBlack : GColorWhite);
+  // Stays highlighted until the weather is received, even once the retries are allowed again.
+  if (!g_settings.highlight_old_weather || !weather_has_failed()) {
+    set_highlighted(false);
+  } else if (!weather_can_retry()) {
+    set_highlighted(true);
+  }
 }

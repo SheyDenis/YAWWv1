@@ -14,10 +14,7 @@
 /// @brief The element of the main window.
 extern struct UiLayer const g_weather_layer;
 
-/// @brief Shows the current values of weather.h.
+/// @brief Shows the current values of weather.h, highlighting the update time if the weather is old.
 void weather_layer_update(void);
-
-/// @brief Shows the update time black on white while highlighted, to mark old weather.
-void weather_layer_set_highlighted(bool highlighted);
 
 #endif  // YAWW_WEATHER_LAYER_H_

@@ -54,7 +54,7 @@ FUNCTION(SET_COMPILER_WARNING_FLAGS)
     ENDIF ()
 ENDFUNCTION(SET_COMPILER_WARNING_FLAGS)
 
-# Sets sanitizer flags for the specified target.
+# Builds and links the target with AddressSanitizer and UndefinedBehaviorSanitizer. Any finding aborts it.
 #
 # Parameters:
 #   TARGET - The target to which the sanitizer flags will be applied.
@@ -71,5 +71,7 @@ FUNCTION(SET_SANITIZER_FLAGS)
     IF (NOT DEFINED SANITIZER_FLAGS_TARGET)
         MESSAGE(FATAL_ERROR "SET_SANITIZER_FLAGS: No target provided.")
     ENDIF (NOT DEFINED SANITIZER_FLAGS_TARGET)
-    MESSAGE(WARNING "SET_SANITIZER_FLAGS is not implemented yet.")
+    SET(flags -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
+    TARGET_COMPILE_OPTIONS(${SANITIZER_FLAGS_TARGET} PRIVATE ${flags})
+    TARGET_LINK_OPTIONS(${SANITIZER_FLAGS_TARGET} PRIVATE ${flags})
 ENDFUNCTION(SET_SANITIZER_FLAGS)

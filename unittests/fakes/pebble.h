@@ -66,6 +66,7 @@ extern bool fake_24h_style;     ///< @brief What clock_is_24h_style() returns.
 extern bool fake_connected;     ///< @brief What bluetooth_connection_service_peek() returns.
 extern int fake_short_pulses;   ///< @brief Short vibrations so far.
 extern int fake_double_pulses;  ///< @brief Double vibrations so far.
+extern int fake_long_pulses;    ///< @brief Long vibrations so far.
 extern int fake_live_layers;    ///< @brief Layers created and not destroyed.
 extern int fake_filled_rects;   ///< @brief Rectangles drawn so far.
 

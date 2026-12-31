@@ -20,10 +20,12 @@
 static void test_defaults(void** state) {
   MAYBE_UNUSED(state);
   assert_string_equal(g_settings.api_key, "YOURKEYHERE");
-  assert_string_equal(dump_settings_to_string(&g_settings),
-                      "{\"api_key\": \"****\", \"temperature_unit\": \"C\", \"wind_unit\": \"METERS_PER_SECOND\", "
-                      "\"first_day_of_week\": \"SUNDAY\", \"vibrate_on_connect\": true, \"vibrate_on_disconnect\": true, "
-                      "\"vibrate_on_error\": false, \"vibrate_chime_interval\": 0, \"weather_update_interval\": 30}");
+  assert_string_equal(
+      dump_settings_to_string(&g_settings),
+      "{\"api_key\": \"****\", \"temperature_unit\": \"C\", \"wind_unit\": \"METERS_PER_SECOND\", "
+      "\"first_day_of_week\": \"SUNDAY\", \"vibrate_on_connect\": true, \"vibrate_on_disconnect\": true, "
+      "\"vibrate_on_error\": false, \"light_on_start\": true, "
+      "\"highlight_old_weather\": true, \"weather_max_retries\": 10, \"vibrate_chime_interval\": 0, \"weather_update_interval\": 30}");
 }
 
 /// @brief Every day has its name.
@@ -50,6 +52,7 @@ static void test_dump_longest(void** state) {
       .temperature_unit = TEMPERATURE_UNIT_FAHRENHEIT,
       .wind_unit = WIND_UNIT_KILOMETERS_PER_HOUR,
       .first_day_of_week = FIRST_DAY_OF_WEEK_MONDAY,
+      .weather_max_retries = INT_MIN,
       .vibrate_chime_interval = INT_MIN,
       .weather_update_interval = INT_MIN,
   };

@@ -45,7 +45,7 @@
 #endif
 
 #ifndef DEFAULT_VIBRATE_ON_ERROR
-/// @brief Vibrate when fetching the weather fails.
+/// @brief Vibrate once the retries of a failed weather update are used up.
 #define DEFAULT_VIBRATE_ON_ERROR false
 #endif
 
@@ -57,6 +57,21 @@
 #ifndef DEFAULT_WEATHER_UPDATE_INTERVAL
 /// @brief How often to update the weather, in minutes.
 #define DEFAULT_WEATHER_UPDATE_INTERVAL 30
+#endif
+
+#ifndef DEFAULT_LIGHT_ON_START
+/// @brief Turn the backlight on when the watchface starts.
+#define DEFAULT_LIGHT_ON_START true
+#endif
+
+#ifndef DEFAULT_HIGHLIGHT_OLD_WEATHER
+/// @brief Highlight the update time once the retries of a failed update are used up.
+#define DEFAULT_HIGHLIGHT_OLD_WEATHER true
+#endif
+
+#ifndef DEFAULT_WEATHER_MAX_RETRIES
+/// @brief Failed updates after which there are no immediate retries.
+#define DEFAULT_WEATHER_MAX_RETRIES 10
 #endif
 
 #endif  // YAWW_CONSTANTS_H_

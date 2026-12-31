@@ -21,7 +21,6 @@
 
 /// @brief Sizes and limits of this file.
 enum {
-  MAX_RETRIES = 10,       ///< @brief Failed updates after which there are no immediate retries.
   CONDITION_SIZE = 13,    ///< @brief "Thunderstorm", the longest condition, and its NUL.
   UPDATED_TEXT_SIZE = 7,  ///< @brief DEFAULT_UPDATED_TEXT, the longest text, and its NUL.
 };
@@ -99,7 +98,7 @@ bool weather_has_failed(void) {
 }
 
 bool weather_can_retry(void) {
-  return s_weather.failed_count <= MAX_RETRIES;
+  return s_weather.failed_count <= g_settings.weather_max_retries;
 }
 
 bool weather_is_stale(time_t now) {

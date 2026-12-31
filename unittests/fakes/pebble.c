@@ -6,6 +6,8 @@
  *
  */
 
+#include "utils/attributes.h"
+
 #include <pebble.h>
 
 #include <stdlib.h>
@@ -39,6 +41,7 @@ bool fake_24h_style = true;
 bool fake_connected = true;
 int fake_short_pulses = 0;
 int fake_double_pulses = 0;
+int fake_long_pulses = 0;
 int fake_live_layers = 0;
 int fake_filled_rects = 0;
 AppMessageInboxReceived fake_inbox_received = NULL;
@@ -56,6 +59,7 @@ void fake_reset(void) {
   fake_connected = true;
   fake_short_pulses = 0;
   fake_double_pulses = 0;
+  fake_long_pulses = 0;
   fake_filled_rects = 0;
   memset(&fake_outbox, 0, sizeof(fake_outbox));
   fake_outbox_result = APP_MSG_OK;
@@ -157,16 +161,16 @@ void layer_set_update_proc(Layer* layer, LayerUpdateProc update_proc) {
 
 /// @brief Does nothing: the fill color isn't recorded.
 void graphics_context_set_fill_color(GContext* ctx, GColor color) {
-  (void)ctx;
-  (void)color;
+  MAYBE_UNUSED(ctx);
+  MAYBE_UNUSED(color);
 }
 
 /// @brief Counts into fake_filled_rects.
 void graphics_fill_rect(GContext* ctx, GRect rect, uint16_t corner_radius, GCornerMask corner_mask) {
-  (void)ctx;
-  (void)rect;
-  (void)corner_radius;
-  (void)corner_mask;
+  MAYBE_UNUSED(ctx);
+  MAYBE_UNUSED(rect);
+  MAYBE_UNUSED(corner_radius);
+  MAYBE_UNUSED(corner_mask);
   ++fake_filled_rects;
 }
 
@@ -229,6 +233,11 @@ void vibes_short_pulse(void) {
 /// @brief Counts into fake_double_pulses.
 void vibes_double_pulse(void) {
   ++fake_double_pulses;
+}
+
+/// @brief Counts into fake_long_pulses.
+void vibes_long_pulse(void) {
+  ++fake_long_pulses;
 }
 
 /// @brief Returns fake_connected.
@@ -336,8 +345,8 @@ uint32_t app_message_outbox_size_maximum(void) {
 
 /// @brief Does nothing.
 AppMessageResult app_message_open(uint32_t inbox_size, uint32_t outbox_size) {
-  (void)inbox_size;
-  (void)outbox_size;
+  MAYBE_UNUSED(inbox_size);
+  MAYBE_UNUSED(outbox_size);
   return APP_MSG_OK;
 }
 
@@ -386,6 +395,6 @@ void window_set_window_handlers(Window* window, WindowHandlers handlers) {
 
 /// @brief Loads the window.
 void window_stack_push(Window* window, bool animated) {
-  (void)animated;
+  MAYBE_UNUSED(animated);
   window->handlers.load(window);
 }

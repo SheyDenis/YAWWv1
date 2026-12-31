@@ -24,15 +24,6 @@ enum {
   OUTBOX_SIZE = 256,  ///< @brief For the weather request.
 };
 
-// Not used: nothing limits the retries of a failed send or counts timeouts yet, MAX_RETRIES of weather.c covers both.
-// NOLINTNEXTLINE(readability-avoid-unconditional-preprocessor-if): the rules ask for #if 0 here.
-#if 0
-/// @brief How many times the weather request was retried after it failed to send.
-static int s_fail_retry = 0;
-/// @brief How many timeouts happened while trying to get the current weather.
-static int s_timeouts = 0;
-#endif
-
 /**
  * @brief Logs each tuple of a message at debug level, with the API key masked.
  *
@@ -71,10 +62,14 @@ void messaging_request_weather(void) {
   app_message_outbox_send();
 }
 
-/// @brief Counts a failed update, and retries at once unless there were too many.
-static void handle_failure(void) {
+void messaging_weather_failed(void) {
+  bool const could_retry = weather_can_retry();
   weather_add_failure();
-  if (weather_can_retry()) {
+  if (could_retry && !weather_can_retry() && g_settings.vibrate_on_error) {
+    vibes_long_pulse();
+  }
+  weather_layer_update();
+  if (weather_can_retry() && bluetooth_connection_service_peek()) {
     messaging_request_weather();
   }
 }
@@ -91,15 +86,7 @@ static void inbox_received_callback(DictionaryIterator* iterator, void* context)
     return;
   }
   if (tuple->key == KEY_TIMEOUT) {
-    //		s_timeouts++;  // Doesn't compile: s_timeouts is disabled, see above.
-    handle_failure();
-    /*		Doesn't compile: s_timeouts is disabled, see above.
-                if(s_timeouts < 10){
-                        messaging_request_weather();
-                } else if(s_timeouts == 10){
-                        weather_layer_set_highlighted(true);
-                }
-    */
+    messaging_weather_failed();
     return;
   }
   // For all items
@@ -111,22 +98,14 @@ static void inbox_received_callback(DictionaryIterator* iterator, void* context)
   }
   weather_mark_updated(time(NULL));
   weather_layer_update();
-  // Not used: highlighting old weather was turned off.
-  if (false) {
-    weather_layer_set_highlighted(false);
-  }
-
   weather_save();
-
-  //	s_fail_retry = 0;  // Doesn't compile: s_fail_retry and s_timeouts are disabled, see above.
-  //	s_timeouts = 0;
 }
 
 /// @brief Retries the weather update after a dropped message.
 static void inbox_dropped_callback(AppMessageResult reason, void* context) {
   MAYBE_UNUSED(context);
   LOG_ERROR("Message dropped: %s", app_message_result_to_string(reason));
-  handle_failure();
+  messaging_weather_failed();
 }
 
 /// @brief Retries the weather update after a failed send.
@@ -134,13 +113,7 @@ static void outbox_failed_callback(DictionaryIterator* iterator, AppMessageResul
   MAYBE_UNUSED(iterator);
   MAYBE_UNUSED(context);
   LOG_ERROR("Outbox send failed: %s", app_message_result_to_string(reason));
-  handle_failure();
-  /*	Doesn't compile: s_fail_retry is disabled, see above.
-          if(bluetooth_check() && (s_fail_retry < 10)){
-                  s_fail_retry++;
-                  messaging_request_weather();
-          }
-  */
+  messaging_weather_failed();
 }
 
 /// @brief Logs that the request was sent.
@@ -148,7 +121,6 @@ static void outbox_sent_callback(DictionaryIterator* iterator, void* context) {
   MAYBE_UNUSED(iterator);
   MAYBE_UNUSED(context);
   LOG_INFO("Outbox send success!");
-  //	s_fail_retry = 0;  // Doesn't compile: s_fail_retry is disabled, see above.
 }
 
 void messaging_open(void) {

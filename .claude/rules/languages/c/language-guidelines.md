@@ -27,7 +27,7 @@ Initialize structs with designated initializers: `{.key = key, .length = 1}`, no
 
 # File names
 
-Name files in kebab-case: `calendar-layer.c`, `test-env-vars.c`. The `file-name-c` pre-commit hook checks this.
+Name files in kebab-case: `calendar-layer.c`, `test-main-window.c`. The `file-name-c` pre-commit hook checks this.
 
 # Logging
 
