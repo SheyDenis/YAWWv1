@@ -18,6 +18,12 @@
 
 #include <pebble.h>
 
+/// @brief Sizes of the message buffers, with room to spare. The SDK's maximum for both doesn't fit in aplite's memory.
+enum {
+  INBOX_SIZE = 256,   ///< @brief For the weather.
+  OUTBOX_SIZE = 256,  ///< @brief For the weather request.
+};
+
 // Not used: nothing limits the retries of a failed send or counts timeouts yet, MAX_RETRIES of weather.c covers both.
 // NOLINTNEXTLINE(readability-avoid-unconditional-preprocessor-if): the rules ask for #if 0 here.
 #if 0
@@ -143,10 +149,6 @@ static void outbox_sent_callback(DictionaryIterator* iterator, void* context) {
   MAYBE_UNUSED(context);
   LOG_INFO("Outbox send success!");
   //	s_fail_retry = 0;  // Doesn't compile: s_fail_retry is disabled, see above.
-  // Not used: LOG_INFO() above replaced it.
-  if (false) {
-    APP_LOG(APP_LOG_LEVEL_INFO, "Outbox send success!");
-  }
 }
 
 void messaging_open(void) {
@@ -154,5 +156,5 @@ void messaging_open(void) {
   app_message_register_inbox_dropped(inbox_dropped_callback);
   app_message_register_outbox_failed(outbox_failed_callback);
   app_message_register_outbox_sent(outbox_sent_callback);
-  app_message_open(app_message_inbox_size_maximum(), app_message_outbox_size_maximum());
+  app_message_open(INBOX_SIZE, OUTBOX_SIZE);
 }
