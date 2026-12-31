@@ -50,7 +50,7 @@ In `src/c/`, where headers are included by their path from `src/c/`:
 - `ui/`: `main-window.c` places the elements on the window, one `*-layer.c` each: the title bar (Bluetooth and battery), the
   time, the date, the weather and the calendar. An element keeps its layers to itself and offers a `struct UiLayer`
   (`ui-layer.h`) plus its own update functions. Positions are written for 144x168 and scaled to the display with
-  `SCALE_X()` and `SCALE_Y()`, or given per size with `BY_SIZE()` where scaling doesn't fit.
+  `SCALE_X()` and `SCALE_Y()`.
 - `weather.c`: the data of the last received weather, its persistence and its failed updates.
 - `messaging.c`: the messages with the phone. Their keys, and those of the persistent storage, are in `keys.h`.
 - `bluetooth.c`: the connection state and its vibrations.

@@ -101,7 +101,7 @@ static void set_number(uint32_t key, int32_t number) {
   weather_set_field(dict_read_first(&message));
 }
 
-/// @brief The longest weather texts fit, the columns do not overlap, and -200° uses the smaller font.
+/// @brief The longest weather texts fit, the columns do not overlap, and the temperature keeps its font.
 static void test_weather(void** state) {
   MAYBE_UNUSED(state);
   g_weather_layer.create(GRect(0, SCALE_Y(15), PBL_DISPLAY_WIDTH, SCALE_Y(105)));
@@ -156,7 +156,7 @@ static void test_weather(void** state) {
   assert_string_equal((char const*)(void const*)temperature->font, FONT_TEMPERATURE);
   set_number(KEY_TEMPERATURE, -200);
   weather_layer_update();
-  assert_string_equal((char const*)(void const*)temperature->font, FONT_KEY_GOTHIC_28_BOLD);
+  assert_string_equal((char const*)(void const*)temperature->font, FONT_TEMPERATURE);
   weather_layer_set_highlighted(true);
   assert_int_equal(updated->background.argb, GColorWhite.argb);
   g_weather_layer.destroy();

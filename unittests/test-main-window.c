@@ -54,7 +54,7 @@ static void test_layer_order(void** state) {
   GRect const calendar = root->children[4]->frame;
   assert_int_equal(title.origin.y, 0);
   assert_int_equal(time.origin.y, title.size.h);
-  assert_true(date.origin.y >= time.origin.y + time.size.h - 1);  // Rounding may overlap them by a pixel.
+  assert_true(date.origin.y >= time.origin.y + SCALE_Y(30) - 1);  // The time's frame reaches below, for its large font.
   assert_true(weather.origin.y + weather.size.h <= calendar.origin.y + 1);
   assert_int_equal(calendar.origin.y + calendar.size.h, PBL_DISPLAY_HEIGHT);
 

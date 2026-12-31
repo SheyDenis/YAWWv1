@@ -23,17 +23,14 @@ struct Element {
   GRect frame;                  ///< @brief Where it goes.
 };
 
-/// @brief Top of the calendar. Lower on large displays, where its three lines need less than the scaled height.
-#define CALENDAR_Y BY_SIZE(SCALE_Y(121), 170)
-
 /// @brief The window's elements, in drawing order.
 static struct Element const ELEMENTS[] = {
     {&g_title_bar_layer, {{0, 0}, {PBL_DISPLAY_WIDTH, SCALE_Y(15)}}},
-    {&g_time_layer, {{0, SCALE_Y(15)}, {SCALE_X(100), BY_SIZE(SCALE_Y(30), 46)}}},
-    {&g_date_layer, {{0, BY_SIZE(SCALE_Y(45), 66)}, {SCALE_X(110), SCALE_Y(20)}}},
+    {&g_time_layer, {{0, SCALE_Y(15)}, {SCALE_X(100), SCALE_Y(35)}}},
+    {&g_date_layer, {{0, SCALE_Y(45)}, {SCALE_X(110), SCALE_Y(20)}}},
     {&g_weather_layer, {{0, SCALE_Y(15)}, {PBL_DISPLAY_WIDTH, SCALE_Y(105)}}},
     // Down to the bottom edge, which rounding could miss.
-    {&g_calendar_layer, {{0, CALENDAR_Y}, {PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT - CALENDAR_Y}}},
+    {&g_calendar_layer, {{0, SCALE_Y(121)}, {PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT - SCALE_Y(121)}}},
 };
 
 /// @brief The number of ELEMENTS.
