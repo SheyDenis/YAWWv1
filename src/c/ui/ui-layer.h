@@ -30,6 +30,10 @@ enum {
 #define FONT_SMALL_BOLD FONT_KEY_GOTHIC_18_BOLD
 /// @brief The font of the time.
 #define FONT_TIME FONT_KEY_BITHAM_42_BOLD
+/// @brief The font of the temperature.
+#define FONT_TEMPERATURE FONT_KEY_BITHAM_42_BOLD
+/// @brief `large` on large displays, else `normal`: for where the scaled layout doesn't fit.
+#define BY_SIZE(normal, large) (large)
 #else
 /// @brief The small font.
 #define FONT_SMALL FONT_KEY_GOTHIC_14
@@ -37,6 +41,10 @@ enum {
 #define FONT_SMALL_BOLD FONT_KEY_GOTHIC_14_BOLD
 /// @brief The font of the time.
 #define FONT_TIME FONT_KEY_BITHAM_30_BLACK
+/// @brief The font of the temperature.
+#define FONT_TEMPERATURE FONT_KEY_GOTHIC_28_BOLD
+/// @brief `large` on large displays, else `normal`: for where the scaled layout doesn't fit.
+#define BY_SIZE(normal, large) (normal)
 #endif  // PBL_DISPLAY_WIDTH >= 200
 
 /// @brief What the main window needs from each element. The element keeps its instance to itself.

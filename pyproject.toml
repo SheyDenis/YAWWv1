@@ -33,8 +33,8 @@ cmd = "scripts/pebble.sh install --emulator ${platform} --logs"
 args = [{ name = "platform", positional = true, default = "basalt" }]
 
 [tool.poe.tasks.screenshots]
-help = "Take a screenshot of the build on each platform's emulator, into screenshots/"
-cmd = "scripts/pebble.sh screenshot --all-platforms --no-open"
+help = "Build, then screenshot each platform's emulator with the widest weather, into screenshots/"
+cmd = "scripts/screenshots.sh"
 
 [tool.poe.tasks.test]
 help = "Run the JS and C unit tests"

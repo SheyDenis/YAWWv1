@@ -37,7 +37,7 @@ Requirements: [uv](https://docs.astral.sh/uv/) and Node.js. The C unit tests als
 scripts/install-sdk.sh       # pebble-tool into .venv/, the Pebble SDK into .pebble/
 uv run poe build             # build/YAWW.pbw, named after the checkout directory
 uv run poe run [platform]    # emulator: aplite, basalt (default), diorite, emery, flint
-uv run poe screenshots       # screenshots/, one per platform
+uv run poe screenshots       # screenshots/, per platform with the widest positive and negative weather
 ```
 
 Use `scripts/pebble.sh` instead of `pebble`, so the SDK in the repo is used.
@@ -50,7 +50,7 @@ In `src/c/`, where headers are included by their path from `src/c/`:
 - `ui/`: `main-window.c` places the elements on the window, one `*-layer.c` each: the title bar (Bluetooth and battery), the
   time, the date, the weather and the calendar. An element keeps its layers to itself and offers a `struct UiLayer`
   (`ui-layer.h`) plus its own update functions. Positions are written for 144x168 and scaled to the display with
-  `SCALE_X()` and `SCALE_Y()`.
+  `SCALE_X()` and `SCALE_Y()`, or given per size with `BY_SIZE()` where scaling doesn't fit.
 - `weather.c`: the data of the last received weather, its persistence and its failed updates.
 - `messaging.c`: the messages with the phone. Their keys, and those of the persistent storage, are in `keys.h`.
 - `bluetooth.c`: the connection state and its vibrations.
@@ -158,7 +158,7 @@ python3 scripts/get_project_version.py --sync    # copy it to pyproject.toml and
 python3 scripts/get_project_version.py --check   # check that they match
 ```
 
-Pull requests to `master` run the checks, the tests and a build. Merging releases that version on GitHub, with the `.pbw` and a screenshot per platform.
+Pull requests to `master` run the checks, the tests and a build. Merging releases that version on GitHub, with the `.pbw` and two screenshots per platform.
 
 ### Testing the workflows in Docker
 

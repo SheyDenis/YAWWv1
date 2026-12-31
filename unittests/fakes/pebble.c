@@ -40,6 +40,7 @@ bool fake_connected = true;
 int fake_short_pulses = 0;
 int fake_double_pulses = 0;
 int fake_live_layers = 0;
+int fake_filled_rects = 0;
 AppMessageInboxReceived fake_inbox_received = NULL;
 AppMessageInboxDropped fake_inbox_dropped = NULL;
 AppMessageOutboxSent fake_outbox_sent = NULL;
@@ -55,6 +56,7 @@ void fake_reset(void) {
   fake_connected = true;
   fake_short_pulses = 0;
   fake_double_pulses = 0;
+  fake_filled_rects = 0;
   memset(&fake_outbox, 0, sizeof(fake_outbox));
   fake_outbox_result = APP_MSG_OK;
   fake_sends = 0;
@@ -146,6 +148,26 @@ void layer_add_child(Layer* parent, Layer* child) {
     abort();
   }
   parent->children[parent->child_count++] = child;
+}
+
+/// @brief Sets what draws the layer.
+void layer_set_update_proc(Layer* layer, LayerUpdateProc update_proc) {
+  layer->update_proc = update_proc;
+}
+
+/// @brief Does nothing: the fill color isn't recorded.
+void graphics_context_set_fill_color(GContext* ctx, GColor color) {
+  (void)ctx;
+  (void)color;
+}
+
+/// @brief Counts into fake_filled_rects.
+void graphics_fill_rect(GContext* ctx, GRect rect, uint16_t corner_radius, GCornerMask corner_mask) {
+  (void)ctx;
+  (void)rect;
+  (void)corner_radius;
+  (void)corner_mask;
+  ++fake_filled_rects;
 }
 
 /// @brief A new text layer.

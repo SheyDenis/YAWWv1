@@ -101,7 +101,7 @@ static void set_number(uint32_t key, int32_t number) {
   weather_set_field(dict_read_first(&message));
 }
 
-/// @brief The longest weather texts fit, and negative temperatures use the thinner font.
+/// @brief The longest weather texts fit, the columns do not overlap, and -200° uses the smaller font.
 static void test_weather(void** state) {
   MAYBE_UNUSED(state);
   g_weather_layer.create(GRect(0, SCALE_Y(15), PBL_DISPLAY_WIDTH, SCALE_Y(105)));
@@ -112,6 +112,12 @@ static void test_weather(void** state) {
   TextLayer const* wind = child(&g_weather_layer, 4);
   TextLayer const* condition = child(&g_weather_layer, 5);
   Layer const* root = g_weather_layer.get_layer();
+  Layer* icons = root->children[6];
+  assert_true(temperature->layer.frame.origin.x + temperature->layer.frame.size.w <= icons->frame.origin.x);
+  assert_true(icons->frame.origin.x + icons->frame.size.w < high_low->layer.frame.origin.x);
+  assert_true(high_low->layer.frame.origin.x + high_low->layer.frame.size.w <= wind->layer.frame.origin.x);
+  icons->update_proc(icons, NULL);
+  assert_true(fake_filled_rects > 0);
   for (size_t i = 0; i < root->child_count; ++i) {
     GRect const part = root->children[i]->frame;
     assert_true(part.origin.x + part.size.w <= root->frame.size.w);
@@ -140,12 +146,15 @@ static void test_weather(void** state) {
   assert_string_equal(sun_times->text, "R:13:05\nS:14:05");
   assert_string_equal(updated->text, "13:05");
   assert_string_equal(temperature->text, "-100°");
-  assert_string_equal((char const*)(void const*)temperature->font, FONT_KEY_GOTHIC_28);
-  assert_string_equal(high_low->text, "max:-100°\nmin:-100°");
+  assert_string_equal((char const*)(void const*)temperature->font, FONT_TEMPERATURE);
+  assert_string_equal(high_low->text, "-100°\n-100°");
   assert_string_equal(wind->text, "1000km/h\nh:100%\nc:100%");
   assert_string_equal(condition->text, "Thunderstorm.");
 
   set_number(KEY_TEMPERATURE, 0);
+  weather_layer_update();
+  assert_string_equal((char const*)(void const*)temperature->font, FONT_TEMPERATURE);
+  set_number(KEY_TEMPERATURE, -200);
   weather_layer_update();
   assert_string_equal((char const*)(void const*)temperature->font, FONT_KEY_GOTHIC_28_BOLD);
   weather_layer_set_highlighted(true);

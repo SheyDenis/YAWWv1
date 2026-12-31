@@ -42,6 +42,7 @@ struct Layer {
   GRect frame;                                ///< @brief Its place in the parent.
   struct Layer* children[FAKE_MAX_CHILDREN];  ///< @brief Its children, in the order added.
   size_t child_count;                         ///< @brief How many children there are.
+  LayerUpdateProc update_proc;                ///< @brief Draws it.
 };
 
 /// @brief A text layer. Its Layer comes first, so a test can cast that back to the TextLayer.
@@ -66,6 +67,7 @@ extern bool fake_connected;     ///< @brief What bluetooth_connection_service_pe
 extern int fake_short_pulses;   ///< @brief Short vibrations so far.
 extern int fake_double_pulses;  ///< @brief Double vibrations so far.
 extern int fake_live_layers;    ///< @brief Layers created and not destroyed.
+extern int fake_filled_rects;   ///< @brief Rectangles drawn so far.
 
 extern AppMessageInboxReceived fake_inbox_received;  ///< @brief The registered callback.
 extern AppMessageInboxDropped fake_inbox_dropped;    ///< @brief The registered callback.
