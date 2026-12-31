@@ -6,7 +6,8 @@
 
 Pebble watchface for the rectangular watches only. The C code is in `src/c/`, PebbleKit JS in `src/pkjs/`. See `README.md` for setup and commands.
 
-- Run `uv run poe check`, `uv run poe test` and `uv run poe build` after code changes. The tests in `test/js/` cover `src/pkjs/`, the ones in `unittests/` the C code.
+- Run `uv run poe build`, `uv run poe check` and `uv run poe test` after code changes, building first: the others need its
+  generated headers. The tests in `test/js/` cover `src/pkjs/`, the ones in `unittests/` the C code.
 - Mock data must be generic, never taken from the environment or the user. Locations are random or predefined, such as a well-known monument.
 - Use `scripts/pebble.sh`, never `pebble`: the SDK lives in `.pebble/`.
 - The version lives in `package.json`: after changing it, run `python3 scripts/get_project_version.py --sync`. Use the `open-pr` skill for pull requests.

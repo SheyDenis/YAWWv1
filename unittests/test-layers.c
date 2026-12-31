@@ -26,6 +26,7 @@
 /// @brief 2026-09-30 13:05 UTC, a Wednesday whose week and the next one cross into October.
 #define NOW ((time_t)1790773500)
 
+/// @brief Ignores the SDK's logging.
 void app_log(uint8_t log_level, char const* src_filename, int src_line_number, char const* fmt, ...) {
   MAYBE_UNUSED(log_level);
   MAYBE_UNUSED(src_filename);
@@ -92,9 +93,12 @@ static void test_date(void** state) {
 
 /// @brief Sends a number as the phone would.
 static void set_number(uint32_t key, int32_t number) {
-  Tuple tuple = {.key = key};
-  tuple.value->int32 = number;
-  weather_set_field(&tuple);
+  uint8_t buffer[32];
+  DictionaryIterator message;
+  dict_write_begin(&message, buffer, sizeof(buffer));
+  dict_write_int32(&message, key, number);
+  dict_write_end(&message);
+  weather_set_field(dict_read_first(&message));
 }
 
 /// @brief The longest weather texts fit, and negative temperatures use the thinner font.
@@ -121,9 +125,12 @@ static void test_weather(void** state) {
   set_number(KEY_WIND, 1000);
   set_number(KEY_HUMIDITY, 100);
   set_number(KEY_CLOUDS, 100);
-  Tuple tuple = {.key = KEY_CONDITION};
-  tuple.value->cstring = "Thunderstorm";
-  weather_set_field(&tuple);
+  uint8_t buffer[32];
+  DictionaryIterator message;
+  dict_write_begin(&message, buffer, sizeof(buffer));
+  dict_write_cstring(&message, KEY_CONDITION, "Thunderstorm");
+  dict_write_end(&message);
+  weather_set_field(dict_read_first(&message));
   weather_mark_updated(NOW);
   g_settings.wind_unit = WIND_UNIT_KILOMETERS_PER_HOUR;
 
@@ -133,14 +140,14 @@ static void test_weather(void** state) {
   assert_string_equal(sun_times->text, "R:13:05\nS:14:05");
   assert_string_equal(updated->text, "13:05");
   assert_string_equal(temperature->text, "-100°");
-  assert_string_equal(temperature->font, FONT_KEY_GOTHIC_28);
+  assert_string_equal((char const*)(void const*)temperature->font, FONT_KEY_GOTHIC_28);
   assert_string_equal(high_low->text, "max:-100°\nmin:-100°");
   assert_string_equal(wind->text, "1000km/h\nh:100%\nc:100%");
   assert_string_equal(condition->text, "Thunderstorm.");
 
   set_number(KEY_TEMPERATURE, 0);
   weather_layer_update();
-  assert_string_equal(temperature->font, FONT_KEY_GOTHIC_28_BOLD);
+  assert_string_equal((char const*)(void const*)temperature->font, FONT_KEY_GOTHIC_28_BOLD);
   weather_layer_set_highlighted(true);
   assert_int_equal(updated->background.argb, GColorWhite.argb);
   g_weather_layer.destroy();

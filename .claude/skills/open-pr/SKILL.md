@@ -52,8 +52,8 @@ Commit `package.json`, `package-lock.json`, `pyproject.toml` and `uv.lock` on th
 ## 3. Run the checks
 
 ```bash
-uv run poe check
 uv run poe build
+uv run poe check
 ```
 
 The PR workflow runs these too, but run them locally first to catch failures before pushing. If something fails, tell the user before going on.

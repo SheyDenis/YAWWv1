@@ -20,6 +20,7 @@
 #include <setjmp.h>
 #include <stdarg.h>
 
+/// @brief Ignores the SDK's logging.
 void app_log(uint8_t log_level, char const* src_filename, int src_line_number, char const* fmt, ...) {
   MAYBE_UNUSED(log_level);
   MAYBE_UNUSED(src_filename);

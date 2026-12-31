@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+/// @brief Ignores the SDK's logging.
 void app_log(uint8_t log_level, char const* src_filename, int src_line_number, char const* fmt, ...) {
   MAYBE_UNUSED(log_level);
   MAYBE_UNUSED(src_filename);
@@ -28,16 +29,22 @@ void app_log(uint8_t log_level, char const* src_filename, int src_line_number, c
 
 /// @brief Sends a number as the phone would.
 static bool set_number(uint32_t key, int32_t number) {
-  Tuple tuple = {.key = key};
-  tuple.value->int32 = number;
-  return weather_set_field(&tuple);
+  uint8_t buffer[32];
+  DictionaryIterator message;
+  dict_write_begin(&message, buffer, sizeof(buffer));
+  dict_write_int32(&message, key, number);
+  dict_write_end(&message);
+  return weather_set_field(dict_read_first(&message));
 }
 
 /// @brief Sends a condition as the phone would.
 static bool set_condition(char const* condition) {
-  Tuple tuple = {.key = KEY_CONDITION};
-  tuple.value->cstring = condition;
-  return weather_set_field(&tuple);
+  uint8_t buffer[32];
+  DictionaryIterator message;
+  dict_write_begin(&message, buffer, sizeof(buffer));
+  dict_write_cstring(&message, KEY_CONDITION, condition);
+  dict_write_end(&message);
+  return weather_set_field(dict_read_first(&message));
 }
 
 /// @brief Until something is received, the weather has failed and shows the defaults.

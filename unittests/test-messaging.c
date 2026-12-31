@@ -43,12 +43,10 @@ static int reset(void** state) {
   return 0;
 }
 
-/// @brief Appends a number to a message.
-static void add_number(DictionaryIterator* message, uint32_t key, int32_t number) {
-  Tuple* tuple = &message->tuples[message->count++];
-  tuple->key = key;
-  tuple->type = TUPLE_INT;
-  tuple->value->int32 = number;
+/// @brief Starts a message as the phone would send it. Only one at a time: they share their storage.
+static void begin_message(DictionaryIterator* message) {
+  static uint8_t buffer[64];
+  dict_write_begin(message, buffer, sizeof(buffer));
 }
 
 /// @brief A request carries the settings the phone needs.
@@ -66,11 +64,15 @@ static void test_request(void** state) {
                         {.key = KEY_WIND_UNIT, .text = "METERS_PER_SECOND"},
                         {.key = KEY_LOG_LEVEL, .text = "DEBUG"}};
 
-  assert_int_equal(fake_outbox.count, sizeof(expected) / sizeof(expected[0]));
-  for (size_t i = 0; i < fake_outbox.count; ++i) {
-    assert_int_equal(fake_outbox.tuples[i].key, expected[i].key);
-    assert_string_equal(fake_outbox.tuples[i].value->cstring, expected[i].text);
+  Tuple const* tuple = dict_read_first(&fake_outbox);
+  for (size_t i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i) {
+    assert_non_null(tuple);
+    assert_int_equal(tuple->key, expected[i].key);
+    assert_int_equal(tuple->type, TUPLE_CSTRING);
+    assert_string_equal(tuple->value->cstring, expected[i].text);
+    tuple = dict_read_next(&fake_outbox);
   }
+  assert_null(tuple);
 }
 
 /// @brief Nothing is sent while the outbox can't be used.
@@ -85,10 +87,12 @@ static void test_request_busy(void** state) {
 static void test_receive_weather(void** state) {
   MAYBE_UNUSED(state);
   weather_mark_pending();
-  DictionaryIterator message = {.count = 0};
-  add_number(&message, KEY_TEMPERATURE, 21);
-  add_number(&message, 1234, 1);
-  add_number(&message, KEY_HUMIDITY, 40);
+  DictionaryIterator message;
+  begin_message(&message);
+  dict_write_int32(&message, KEY_TEMPERATURE, 21);
+  dict_write_int32(&message, 1234, 1);
+  dict_write_int32(&message, KEY_HUMIDITY, 40);
+  dict_write_end(&message);
 
   fake_inbox_received(&message, NULL);
 
@@ -101,7 +105,9 @@ static void test_receive_weather(void** state) {
 /// @brief An empty message changes nothing.
 static void test_receive_empty(void** state) {
   MAYBE_UNUSED(state);
-  DictionaryIterator message = {.count = 0};
+  DictionaryIterator message;
+  begin_message(&message);
+  dict_write_end(&message);
   fake_inbox_received(&message, NULL);
   assert_false(persist_exists(KEY_DATA));
   assert_int_equal(fake_sends, 0);
@@ -110,8 +116,10 @@ static void test_receive_empty(void** state) {
 /// @brief The phone's timeout is retried at once, until there were too many failures.
 static void test_timeout_retries(void** state) {
   MAYBE_UNUSED(state);
-  DictionaryIterator message = {.count = 0};
-  add_number(&message, KEY_TIMEOUT, 0);
+  DictionaryIterator message;
+  begin_message(&message);
+  dict_write_int32(&message, KEY_TIMEOUT, 0);
+  dict_write_end(&message);
   for (int i = 1; i <= 10; ++i) {
     fake_inbox_received(&message, NULL);
     assert_int_equal(fake_sends, i);
