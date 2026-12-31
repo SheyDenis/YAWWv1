@@ -20,3 +20,7 @@ Reaching `__builtin_unreachable()` is undefined behaviour, so validate values fr
 Include the project's own headers by their full path from `src/c/`, never by a relative one, even for a header in the same
 directory. For example, `src/c/ui/date-layer.c` writes `#include "ui/date-layer.h"`, not `#include "date-layer.h"`, and
 `#include "settings.h"`, not `#include "../settings.h"`.
+
+# Struct initializers
+
+Initialize structs with designated initializers: `{.key = key, .length = 1}`, not `{key, 1}`. This includes compound literals and the elements of arrays of structs. The SDK's own constructor macros, such as `GRect(x, y, w, h)`, are fine.
