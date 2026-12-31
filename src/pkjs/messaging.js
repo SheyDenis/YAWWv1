@@ -13,7 +13,7 @@ const log = require("./log");
  * @property {number} [KEY_HUMIDITY] Percent.
  * @property {number} [KEY_CLOUDS] Percent.
  * @property {string} [KEY_CONDITION]
- * @property {number} [KEY_TIMEOUT] 0 for a location failure, 1 for an HTTP timeout.
+ * @property {number} [KEY_TIMEOUT] 0 for a location failure, 1 for a failed weather request.
  */
 
 /**

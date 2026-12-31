@@ -4,11 +4,13 @@ Checks: '
 -altera-*,
 bugprone-*,
 clang-analyzer-*,
+clang-diagnostic-documentation*,
+-bugprone-easily-swappable-parameters,
 readability-*,
 -readability-avoid-const-params-in-decls,
 '
 WarningsAsErrors: ''
-HeaderFilterRegex: ''
+HeaderFilterRegex: 'src/c/.*'
 CheckOptions:
   - key: readability-function-cognitive-complexity.Threshold
     value: 25

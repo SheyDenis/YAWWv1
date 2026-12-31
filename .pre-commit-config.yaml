@@ -79,3 +79,72 @@ repos:
         language: system
         types_or: [javascript, json]
         pass_filenames: false
+      # The file name rules of .claude/rules/languages/. Each pattern matches only invalid names.
+      - id: file-name-c
+        name: file names (C)
+        entry: C file names are kebab-case
+        language: fail
+        files: (^|/)[^/]*[^a-z0-9./-][^/]*\.[ch]$
+      - id: file-name-js
+        name: file names (JS)
+        entry: JS file names are kebab-case
+        language: fail
+        files: (^|/)[^/]*[^a-z0-9./-][^/]*\.js$
+      - id: file-name-python
+        name: file names (Python)
+        entry: Python file names are snake_case
+        language: fail
+        files: (^|/)[^/]*[^a-z0-9_./][^/]*\.py$
+      - id: file-name-shell
+        name: file names (shell)
+        entry: shell file names are kebab-case
+        language: fail
+        files: (^|/)[^/]*[^a-z0-9./-][^/]*\.(sh|bash|zsh)$
+      - id: file-name-cmake
+        name: file names (CMake)
+        entry: CMake file names are PascalCase
+        language: fail
+        files: (^|/)([^A-Z/][^/]*|[^/]*[^A-Za-z0-9/][^/]*)\.cmake$
+      # The comment rules of .claude/rules/, as far as they can be checked.
+      - id: doxygen
+        name: doxygen (C docstrings)
+        entry: doxygen Doxyfile
+        language: system
+        files: (\.[ch]|^Doxyfile)$
+        pass_filenames: false
+      - id: header-c
+        name: file header docstring (C)
+        entry: '\A/\*\*\n \* @file[^\n]*\n( \*(?!/)[^\n]*\n)*? \* @brief '
+        language: pygrep
+        args: [--multiline, --negate]
+        files: \.[ch]$
+      - id: header-hash
+        name: file header comment (shell, CMake)
+        entry: '\A(#!.*\n)?#(?!!)'
+        language: pygrep
+        args: [--multiline, --negate]
+        files: (\.(sh|cmake)|(^|/)CMakeLists\.txt)$
+      - id: header-js
+        name: file header comment (JS)
+        entry: '\A(#!.*\n)?/\*\*'
+        language: pygrep
+        args: [--multiline, --negate]
+        types: [javascript]
+      - id: jsdoc-top-level
+        name: JSDoc on top-level JS declarations
+        entry: '^(?<!\*/\n)(async )?(function|class|const|let) (?![^\n]*= require\()'
+        language: pygrep
+        args: [--multiline]
+        types: [javascript]
+      - id: function-comment-shell
+        name: comment on shell functions
+        entry: '(\A|^(?![ \t]*#)[^\n]*\n)[ \t]*(function +\w+|\w+ *\(\))'
+        language: pygrep
+        args: [--multiline]
+        types: [shell]
+      - id: function-comment-cmake
+        name: comment on CMake functions and macros
+        entry: '(\A|^(?![ \t]*#)[^\n]*\n)[ \t]*(?i:function|macro) *\('
+        language: pygrep
+        args: [--multiline]
+        files: (\.cmake|(^|/)CMakeLists\.txt)$

@@ -3,6 +3,7 @@ const http = require("./http");
 const log = require("./log");
 const messaging = require("./messaging");
 
+/** The API's base URL. */
 const BASE_URL = "https://api.openweathermap.org/data/2.5/";
 
 /**
@@ -23,6 +24,7 @@ const WIND_PER_METERS_PER_SECOND = {
 };
 
 /**
+ * Returns `value`, throwing if it is not a number.
  * @param {unknown} value
  * @param {string} name Field name, for the error.
  * @returns {number}
@@ -34,12 +36,13 @@ function requireNumber(value, name) {
   return value;
 }
 
-/** @param {unknown} value */
+/** Returns `value`, or 0 if it is not a number. @param {unknown} value */
 function numberOrZero(value) {
   return typeof value === "number" ? value : 0;
 }
 
 /**
+ * Converts a temperature of the response.
  * @param {unknown} value Celsius.
  * @param {string} name Field name, for the error.
  * @param {Settings} settings
@@ -57,6 +60,7 @@ function temperature(value, name, settings) {
 }
 
 /**
+ * Converts a wind speed to the requested unit, rounded.
  * @param {unknown} value Meters per second, 0 if missing.
  * @param {Settings} settings
  */
@@ -85,6 +89,7 @@ function windSpeed(value, settings) {
  */
 
 /**
+ * Makes the message with the current weather.
  * @param {CurrentResponse} json
  * @param {Settings} settings
  * @returns {import("./messaging").WatchMessage}
@@ -108,6 +113,7 @@ function parseCurrent(json, settings) {
 }
 
 /**
+ * Makes the message with the high and low temperatures.
  * @param {ForecastResponse} json Only its first 3 hour slot is used.
  * @param {Settings} settings
  * @returns {import("./messaging").WatchMessage}
@@ -121,14 +127,16 @@ function parseForecast(json, settings) {
 }
 
 /**
- * Runs one request. Only a timeout is reported to the watch, which then asks again at once: an immediate retry of,
- * say, a rejected API key would fail the same way. Never log the URL, the response or parse errors: they can hold the
- * API key or the location.
+ * Runs one request, and reports any failure to the watch, which counts it and limits the retries. Never log the URL,
+ * the response or parse errors: they can hold the API key or the location.
  * @param {string} url
  * @param {(json: any) => import("./messaging").WatchMessage} parse Throws if the response is unusable.
  * @param {string} label What is requested, for the log.
+ * @param {(message: import("./messaging").WatchMessage) => void} done Called with the parsed response.
  */
-function request(url, parse, label) {
+function request(url, parse, label, done) {
+  /** Tells the watch that the update failed. */
+  const fail = () => messaging.send({ KEY_TIMEOUT: 1 }, "weather error");
   http.get(url, {
     success: (responseText) => {
       let message;
@@ -136,29 +144,48 @@ function request(url, parse, label) {
         message = parse(JSON.parse(responseText));
       } catch (_error) {
         log.error(`Unusable response for ${label}`);
+        fail();
         return;
       }
-      messaging.send(message, label);
+      done(message);
     },
     timeout: () => {
       log.warn(`Timed out requesting ${label}`);
-      messaging.send({ KEY_TIMEOUT: 1 }, "timeout error");
+      fail();
     },
     failure: (reason) => {
       log.error(`Failed requesting ${label}: ${reason}`);
+      fail();
     }
   });
 }
 
 /**
+ * Requests the current weather, then the forecast, and sends both to the watch in one message, so that it never takes
+ * half an update for a whole one.
  * @param {{ latitude: number, longitude: number }} coords
  * @param {Settings} settings
  */
 function update(coords, settings) {
   const key = encodeURIComponent(settings.KEY_API_KEY || "");
   const query = `?lat=${coords.latitude}&lon=${coords.longitude}&type=like&units=metric&APPID=${key}`;
-  request(`${BASE_URL}weather${query}`, (json) => parseCurrent(json, settings), "current weather");
-  request(`${BASE_URL}forecast${query}`, (json) => parseForecast(json, settings), "forecast");
+  request(
+    `${BASE_URL}weather${query}`,
+    (json) => parseCurrent(json, settings),
+    "current weather",
+    (message) => {
+      request(
+        `${BASE_URL}forecast${query}`,
+        (json) => parseForecast(json, settings),
+        "forecast",
+        (forecast) => {
+          message.KEY_MAX = forecast.KEY_MAX;
+          message.KEY_MIN = forecast.KEY_MIN;
+          messaging.send(message, "weather");
+        }
+      );
+    }
+  );
 }
 
 module.exports = { update: update };

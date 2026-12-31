@@ -1,7 +1,7 @@
 {
   "name": "yaww",
-  "author": "SheyDenis",
-  "version": "2.0.0",
+  "author": "SheyDenis@users.noreply.github.com",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
     "test": "node --test test/js/*.test.js",
@@ -22,7 +22,8 @@
     ],
     "enableMultiJS": true,
     "capabilities": [
-      "location"
+      "location",
+      "configurable"
     ],
     "projectType": "native",
     "displayName": "Yet Another Weather Watchface",
@@ -34,7 +35,10 @@
       "KEY_API_KEY": 11,
       "KEY_CLOUDS": 7,
       "KEY_CONDITION": 10,
+      "KEY_FIRST_DAY_OF_WEEK": 15,
+      "KEY_HIGHLIGHT_OLD_WEATHER": 20,
       "KEY_HUMIDITY": 6,
+      "KEY_LIGHT_ON_START": 19,
       "KEY_LOG_LEVEL": 14,
       "KEY_MAX": 3,
       "KEY_MIN": 4,
@@ -43,6 +47,12 @@
       "KEY_TEMPERATURE": 2,
       "KEY_TEMPERATURE_UNIT": 12,
       "KEY_TIMEOUT": 99,
+      "KEY_VIBRATE_CHIME_INTERVAL": 22,
+      "KEY_VIBRATE_ON_CONNECT": 16,
+      "KEY_VIBRATE_ON_DISCONNECT": 17,
+      "KEY_VIBRATE_ON_ERROR": 18,
+      "KEY_WEATHER_MAX_RETRIES": 21,
+      "KEY_WEATHER_UPDATE_INTERVAL": 23,
       "KEY_WIND": 5,
       "KEY_WIND_UNIT": 13
     }
@@ -52,5 +62,8 @@
     "@types/node": "24.19.5",
     "@types/pebblekitjs": "4.0.33",
     "typescript": "7.1.2"
+  },
+  "dependencies": {
+    "@rebble/clay": "1.1.0"
   }
 }

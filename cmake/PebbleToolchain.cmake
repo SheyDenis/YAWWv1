@@ -2,6 +2,7 @@
 SET(CMAKE_SYSTEM_NAME Generic)
 SET(CMAKE_SYSTEM_PROCESSOR arm)
 
+# The SDK version in use.
 SET(PEBBLE_SDK "${CMAKE_CURRENT_LIST_DIR}/../.pebble/pebble-sdk/SDKs/current")
 IF (NOT EXISTS "${PEBBLE_SDK}/sdk-core")
     MESSAGE(FATAL_ERROR "Pebble SDK not found at ${PEBBLE_SDK}: run scripts/install-sdk.sh")

@@ -1,7 +1,7 @@
 # IDE indexing and the C unit tests: nothing here produces the watchface, which waf builds with `uv run poe build`.
 CMAKE_MINIMUM_REQUIRED(VERSION 3.21)
 
-# The tests run on the host, so they replace the IDE target, which needs the Pebble SDK.
+# The tests run on the host with its compiler, so they replace the IDE target, which uses the SDK's.
 OPTION(BUILD_TESTING "Build the C unit tests of unittests/ instead of the IDE target" OFF)
 IF (BUILD_TESTING)
     PROJECT(YAWW C)
@@ -18,11 +18,11 @@ ENDIF ()
 PROJECT(YAWW C)
 
 # PEBBLE_DEFINITIONS of the selected platform.
-INCLUDE(cmake/pebble-definitions.cmake)
+INCLUDE(cmake/PebbleDefinitions.cmake)
 
 # Target properties and warnings.
-INCLUDE(cmake/cmake-utils.cmake)
-INCLUDE(cmake/compiler-utils.cmake)
+INCLUDE(cmake/CMakeUtils.cmake)
+INCLUDE(cmake/CompilerUtils.cmake)
 
 # pebble.h includes headers that waf generates.
 IF (NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/build/include/message_keys.auto.h")
@@ -36,6 +36,8 @@ TARGET_COMPILE_DEFINITIONS(yaww_ide PRIVATE ${PEBBLE_DEFINITIONS})
 TARGET_COMPILE_OPTIONS(yaww_ide PRIVATE -mcpu=cortex-m3 -mthumb)
 SET_CMAKE_TARGET_PROPERTIES(TARGET yaww_ide)
 SET_COMPILER_WARNING_FLAGS(TARGET yaww_ide SUPPRESS c23-extensions)
+# The project's headers are included by their path from src/c/.
+TARGET_INCLUDE_DIRECTORIES(yaww_ide PRIVATE src/c)
 TARGET_INCLUDE_DIRECTORIES(yaww_ide SYSTEM PRIVATE
                            "${PEBBLE_SDK}/sdk-core/pebble/${PEBBLE_PLATFORM}/include"
                            build/include

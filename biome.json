@@ -28,7 +28,8 @@
         "noUndeclaredVariables": "error",
         "noUnusedFunctionParameters": "error",
         "noUnusedImports": "error",
-        "noUnusedVariables": "error"
+        "noUnusedVariables": "error",
+        "useSingleJsDocAsterisk": "error"
       },
       "style": {
         "noNonNullAssertion": "error",

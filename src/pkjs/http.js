@@ -1,5 +1,6 @@
 /** Minimal HTTP client: the phone runtime has XMLHttpRequest but no fetch. */
 
+/** Request timeout in ms. */
 const TIMEOUT_MS = 10000;
 
 /**

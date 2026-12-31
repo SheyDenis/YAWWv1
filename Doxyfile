@@ -1,0 +1,18 @@
+# Only checks that the C code is documented, for the pre-commit hook. Generates no documentation.
+INPUT = src/c unittests
+RECURSIVE = YES
+FILE_PATTERNS = *.c *.h
+OPTIMIZE_OUTPUT_FOR_C = YES
+EXTRACT_ALL = NO
+EXTRACT_STATIC = YES
+QUIET = YES
+WARN_IF_UNDOCUMENTED = YES
+WARN_IF_UNDOC_ENUM_VAL = YES
+WARN_IF_DOC_ERROR = YES
+WARN_IF_INCOMPLETE_DOC = YES
+WARN_NO_PARAMDOC = NO
+WARN_AS_ERROR = FAIL_ON_WARNINGS
+GENERATE_HTML = NO
+GENERATE_LATEX = NO
+# Without any output format Doxygen warns, which fails the run. This one is thrown away.
+GENERATE_TAGFILE = /dev/null

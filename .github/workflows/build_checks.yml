@@ -30,6 +30,8 @@ jobs:
         with:
           node-version: '24'
       - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install Doxygen
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends doxygen
       - name: Install Dependencies and SDK
         run: scripts/install-sdk.sh
       # Before the checks: clang-tidy needs the generated headers.

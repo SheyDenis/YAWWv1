@@ -3,9 +3,11 @@
 from pathlib import Path
 
 top = '.'
+"""waf's source directory."""
 out = 'build'
+"""waf's build directory."""
 
-# Keep in sync with SET_COMPILER_WARNING_FLAGS in `cmake/compiler-utils.cmake`: when changing one list, change the other.
+# Keep in sync with SET_COMPILER_WARNING_FLAGS in `cmake/CompilerUtils.cmake`: when changing one list, change the other.
 # Left out here, as the SDK itself fails them: -Werror=missing-include-dirs and -Werror=pedantic.
 WARNING_FLAGS = [
     '-Werror=all',
@@ -33,6 +35,7 @@ WARNING_FLAGS = [
     '-Werror=useless-cast',
     '-Werror=write-strings',
 ]
+"""Compiler flags added to every platform."""
 
 
 def options(ctx):
@@ -63,7 +66,7 @@ def build(ctx):
         ctx.env = ctx.all_envs[platform]
         ctx.set_group(ctx.env.PLATFORM_NAME)
         app_elf = f'{ctx.env.BUILD_DIR}/pebble-app.elf'
-        ctx.pbl_build(source=ctx.path.ant_glob('src/c/**/*.c'), target=app_elf, bin_type='app')
+        ctx.pbl_build(source=ctx.path.ant_glob('src/c/**/*.c'), target=app_elf, bin_type='app', includes=['src/c'])
 
         if build_worker:
             worker_elf = f'{ctx.env.BUILD_DIR}/pebble-worker.elf'
