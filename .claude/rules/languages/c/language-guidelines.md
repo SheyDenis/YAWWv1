@@ -28,3 +28,12 @@ Initialize structs with designated initializers: `{.key = key, .length = 1}`, no
 # File names
 
 Name files in kebab-case: `calendar-layer.c`, `test-env-vars.c`. The `file-name-c` pre-commit hook checks this.
+
+# Logging
+
+Log with the `LOG_*()` macros from `logging.h`, never with `APP_LOG()`, `app_log()` or `printf()` directly.
+
+# Unused variables
+
+To silence a warning or error about an unused variable or parameter, use `MAYBE_UNUSED()` from `utils/attributes.h`, never a
+bare `(void)x;`. This applies to the unit tests and their fakes too.
