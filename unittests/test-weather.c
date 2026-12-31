@@ -1,5 +1,5 @@
 /**
- * @file test_weather.c
+ * @file test-weather.c
  * @author SheyDenis@users.noreply.github.com
  * @brief Tests of weather.h and weather.c.
  * @date 12026-12-31

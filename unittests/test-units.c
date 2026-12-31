@@ -1,5 +1,5 @@
 /**
- * @file test_units.c
+ * @file test-units.c
  * @author SheyDenis@users.noreply.github.com
  * @brief Tests of units.h and units.c.
  * @date 12026-12-26

@@ -1,5 +1,5 @@
 /**
- * @file test_calendar.c
+ * @file test-calendar.c
  * @author SheyDenis@users.noreply.github.com
  * @brief Tests of src/c/ui/calendar-layer.c.
  * @date 12026-12-31

@@ -24,3 +24,7 @@ directory. For example, `src/c/ui/date-layer.c` writes `#include "ui/date-layer.
 # Struct initializers
 
 Initialize structs with designated initializers: `{.key = key, .length = 1}`, not `{key, 1}`. This includes compound literals and the elements of arrays of structs. The SDK's own constructor macros, such as `GRect(x, y, w, h)`, are fine.
+
+# File names
+
+Name files in kebab-case: `calendar-layer.c`, `test-env-vars.c`. The `file-name-c` pre-commit hook checks this.

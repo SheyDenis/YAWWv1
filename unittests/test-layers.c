@@ -1,5 +1,5 @@
 /**
- * @file test_layers.c
+ * @file test-layers.c
  * @author SheyDenis@users.noreply.github.com
  * @brief Tests of the elements in src/c/ui/.
  * @date 12026-12-31

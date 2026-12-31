@@ -1,5 +1,5 @@
 /**
- * @file test_logging.c
+ * @file test-logging.c
  * @author SheyDenis@users.noreply.github.com
  * @brief Tests of logging.h and logging.c.
  * @date 12026-12-26

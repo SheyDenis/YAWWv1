@@ -79,6 +79,32 @@ repos:
         language: system
         types_or: [javascript, json]
         pass_filenames: false
+      # The file name rules of .claude/rules/languages/. Each pattern matches only invalid names.
+      - id: file-name-c
+        name: file names (C)
+        entry: C file names are kebab-case
+        language: fail
+        files: (^|/)[^/]*[^a-z0-9./-][^/]*\.[ch]$
+      - id: file-name-js
+        name: file names (JS)
+        entry: JS file names are kebab-case
+        language: fail
+        files: (^|/)[^/]*[^a-z0-9./-][^/]*\.js$
+      - id: file-name-python
+        name: file names (Python)
+        entry: Python file names are snake_case
+        language: fail
+        files: (^|/)[^/]*[^a-z0-9_./][^/]*\.py$
+      - id: file-name-shell
+        name: file names (shell)
+        entry: shell file names are kebab-case
+        language: fail
+        files: (^|/)[^/]*[^a-z0-9./-][^/]*\.(sh|bash|zsh)$
+      - id: file-name-cmake
+        name: file names (CMake)
+        entry: CMake file names are PascalCase
+        language: fail
+        files: (^|/)([^A-Z/][^/]*|[^/]*[^A-Za-z0-9/][^/]*)\.cmake$
       # The comment rules of .claude/rules/, as far as they can be checked.
       - id: doxygen
         name: doxygen (C docstrings)

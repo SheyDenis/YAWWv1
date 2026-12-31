@@ -1,5 +1,5 @@
 /**
- * @file test_bluetooth.c
+ * @file test-bluetooth.c
  * @author SheyDenis@users.noreply.github.com
  * @brief Tests of bluetooth.h and bluetooth.c.
  * @date 12026-12-31

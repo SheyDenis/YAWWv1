@@ -7,7 +7,7 @@ top = '.'
 out = 'build'
 """waf's build directory."""
 
-# Keep in sync with SET_COMPILER_WARNING_FLAGS in `cmake/compiler-utils.cmake`: when changing one list, change the other.
+# Keep in sync with SET_COMPILER_WARNING_FLAGS in `cmake/CompilerUtils.cmake`: when changing one list, change the other.
 # Left out here, as the SDK itself fails them: -Werror=missing-include-dirs and -Werror=pedantic.
 WARNING_FLAGS = [
     '-Werror=all',

@@ -1,5 +1,5 @@
 /**
- * @file test_settings.c
+ * @file test-settings.c
  * @author SheyDenis@users.noreply.github.com
  * @brief Tests of settings.h and settings.c.
  * @date 12026-12-26

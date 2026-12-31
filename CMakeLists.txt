@@ -18,11 +18,11 @@ ENDIF ()
 PROJECT(YAWW C)
 
 # PEBBLE_DEFINITIONS of the selected platform.
-INCLUDE(cmake/pebble-definitions.cmake)
+INCLUDE(cmake/PebbleDefinitions.cmake)
 
 # Target properties and warnings.
-INCLUDE(cmake/cmake-utils.cmake)
-INCLUDE(cmake/compiler-utils.cmake)
+INCLUDE(cmake/CMakeUtils.cmake)
+INCLUDE(cmake/CompilerUtils.cmake)
 
 # pebble.h includes headers that waf generates.
 IF (NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/build/include/message_keys.auto.h")
