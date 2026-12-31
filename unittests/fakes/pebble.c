@@ -31,6 +31,14 @@ bool fake_connected = true;
 int fake_short_pulses = 0;
 int fake_double_pulses = 0;
 int fake_live_layers = 0;
+AppMessageInboxReceived fake_inbox_received = NULL;
+AppMessageInboxDropped fake_inbox_dropped = NULL;
+AppMessageOutboxSent fake_outbox_sent = NULL;
+AppMessageOutboxFailed fake_outbox_failed = NULL;
+DictionaryIterator fake_outbox;
+AppMessageResult fake_outbox_result = APP_MSG_OK;
+int fake_sends = 0;
+Window* fake_window = NULL;
 
 void fake_reset(void) {
   memset(s_store, 0, sizeof(s_store));
@@ -38,6 +46,9 @@ void fake_reset(void) {
   fake_connected = true;
   fake_short_pulses = 0;
   fake_double_pulses = 0;
+  memset(&fake_outbox, 0, sizeof(fake_outbox));
+  fake_outbox_result = APP_MSG_OK;
+  fake_sends = 0;
 }
 
 /// @brief The entry of `key`, or else a free one. Aborts if there is neither.
@@ -169,4 +180,95 @@ void vibes_double_pulse(void) {
 
 bool bluetooth_connection_service_peek(void) {
   return fake_connected;
+}
+
+Tuple* dict_read_first(DictionaryIterator* iterator) {
+  iterator->next = 0;
+  return dict_read_next(iterator);
+}
+
+Tuple* dict_read_next(DictionaryIterator* iterator) {
+  return iterator->next < iterator->count ? &iterator->tuples[iterator->next++] : NULL;
+}
+
+void dict_write_cstring(DictionaryIterator* iterator, uint32_t key, char const* text) {
+  if (iterator->count == FAKE_MAX_TUPLES) {
+    abort();
+  }
+  Tuple* tuple = &iterator->tuples[iterator->count++];
+  tuple->key = key;
+  tuple->type = TUPLE_CSTRING;
+  tuple->value->cstring = text;
+}
+
+void dict_write_end(DictionaryIterator* iterator) {
+  (void)iterator;
+}
+
+void app_message_register_inbox_received(AppMessageInboxReceived callback) {
+  fake_inbox_received = callback;
+}
+
+void app_message_register_inbox_dropped(AppMessageInboxDropped callback) {
+  fake_inbox_dropped = callback;
+}
+
+void app_message_register_outbox_sent(AppMessageOutboxSent callback) {
+  fake_outbox_sent = callback;
+}
+
+void app_message_register_outbox_failed(AppMessageOutboxFailed callback) {
+  fake_outbox_failed = callback;
+}
+
+uint32_t app_message_inbox_size_maximum(void) {
+  return 1;
+}
+
+uint32_t app_message_outbox_size_maximum(void) {
+  return 1;
+}
+
+void app_message_open(uint32_t inbox_size, uint32_t outbox_size) {
+  (void)inbox_size;
+  (void)outbox_size;
+}
+
+AppMessageResult app_message_outbox_begin(DictionaryIterator** iterator) {
+  memset(&fake_outbox, 0, sizeof(fake_outbox));
+  *iterator = &fake_outbox;
+  return fake_outbox_result;
+}
+
+void app_message_outbox_send(void) {
+  ++fake_sends;
+}
+
+Window* window_create(void) {
+  fake_window = calloc(1, sizeof(*fake_window));
+  fake_window->root = layer_create(GRect(0, 0, PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT));
+  return fake_window;
+}
+
+void window_destroy(Window* window) {
+  window->handlers.unload(window);
+  layer_destroy(window->root);
+  free(window);
+}
+
+Layer* window_get_root_layer(Window const* window) {
+  return window->root;
+}
+
+void window_set_background_color(Window* window, GColor color) {
+  window->background = color;
+}
+
+void window_set_window_handlers(Window* window, WindowHandlers handlers) {
+  window->handlers = handlers;
+}
+
+void window_stack_push(Window* window, bool animated) {
+  (void)animated;
+  window->handlers.load(window);
 }

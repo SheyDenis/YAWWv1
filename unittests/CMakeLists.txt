@@ -63,3 +63,9 @@ ADD_PEBBLE_TEST(test-bluetooth bluetooth.c weather.c ui/title-bar-layer.c ui/ui-
 ADD_PEBBLE_TEST(test-calendar ui/calendar-layer.c ui/ui-layer.c settings.c units.c)
 ADD_PEBBLE_TEST(test-layers ui/ui-layer.c ui/date-layer.c ui/time-layer.c ui/title-bar-layer.c
                 ui/weather-layer.c weather.c utils/clock.c settings.c units.c)
+ADD_PEBBLE_TEST(test-main-window ui/main-window.c ui/ui-layer.c ui/calendar-layer.c ui/date-layer.c ui/time-layer.c
+                ui/title-bar-layer.c ui/weather-layer.c weather.c utils/clock.c settings.c units.c)
+ADD_PEBBLE_TEST(test-messaging messaging.c logging.c utils/env-vars.c utils/pebble-strings.c ui/ui-layer.c
+                ui/weather-layer.c weather.c utils/clock.c settings.c units.c)
+# int32_t is long on the watch, where messaging.c's cast to int is needed, but int on the host.
+SET_SOURCE_FILES_PROPERTIES("${PROJECT_SOURCE_DIR}/src/c/messaging.c" PROPERTIES COMPILE_OPTIONS -Wno-useless-cast)

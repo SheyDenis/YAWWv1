@@ -139,7 +139,7 @@ The tests in `test/js/` cover `src/pkjs/` with Node's built-in test runner. The 
 they need no SDK, emulator or network.
 
 The [cmocka](https://cmocka.org/) tests in `unittests/` cover the logger, the environment variables, the units, the
-settings, the weather, the Bluetooth state and the UI elements. `scripts/unittests.sh` (part of `poe test`) gets the
+settings, the weather, the messages with the phone, the Bluetooth state, the UI elements and their order in the window. `scripts/unittests.sh` (part of `poe test`) gets the
 dependencies of `conanfile.txt` with [Conan](https://conan.io/)
 (`scripts/conan-install.sh`), then builds and runs the tests on
 the host, with `unittests/fakes/` in place of the SDK. The tests of the sources that use the SDK run twice, at 144x168 and at emery's 200x228. They use the `unittests` preset, which turns on

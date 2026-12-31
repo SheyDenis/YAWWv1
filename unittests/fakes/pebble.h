@@ -146,9 +146,21 @@ typedef struct {
   bool is_charging;        ///< @brief Whether it is charging.
 } BatteryChargeState;
 
+/// @brief APP_LOG() of the SDK.
+#define APP_LOG(level, ...) app_log((level), __FILE__, __LINE__, __VA_ARGS__)
+
+/// @brief The type of a message's value.
+typedef enum {
+  TUPLE_BYTE_ARRAY,  ///< @brief Bytes.
+  TUPLE_CSTRING,     ///< @brief A string.
+  TUPLE_UINT,        ///< @brief An unsigned number.
+  TUPLE_INT,         ///< @brief A signed number.
+} TupleType;
+
 /// @brief A value of a message.
 typedef struct {
-  uint32_t key;  ///< @brief The message key.
+  uint32_t key;    ///< @brief The message key.
+  TupleType type;  ///< @brief The value's type.
 
   /// @brief The value.
   union {
@@ -156,6 +168,101 @@ typedef struct {
     int32_t int32;        ///< @brief As a number.
   } value[1];             ///< @brief An array, to be read with `->` as in the SDK.
 } Tuple;
+
+/// @brief The most values a fake message holds.
+#define FAKE_MAX_TUPLES 8
+
+/// @brief A message and the read position in it.
+typedef struct {
+  Tuple tuples[FAKE_MAX_TUPLES];  ///< @brief Its values.
+  size_t count;                   ///< @brief How many values there are.
+  size_t next;                    ///< @brief The value dict_read_next() returns.
+} DictionaryIterator;
+
+/// @brief The first value, or NULL.
+Tuple* dict_read_first(DictionaryIterator* iterator);
+/// @brief The next value, or NULL after the last one.
+Tuple* dict_read_next(DictionaryIterator* iterator);
+/// @brief Appends a string, not copied.
+void dict_write_cstring(DictionaryIterator* iterator, uint32_t key, char const* text);
+/// @brief Does nothing: fake messages need no ending.
+void dict_write_end(DictionaryIterator* iterator);
+
+/// @brief The SDK's AppMessage results.
+typedef enum {
+  APP_MSG_OK = 0,                                 ///< @brief Success.
+  APP_MSG_SEND_TIMEOUT = 1 << 1,                  ///< @brief Not acknowledged in time.
+  APP_MSG_SEND_REJECTED = 1 << 2,                 ///< @brief Rejected by the other end.
+  APP_MSG_NOT_CONNECTED = 1 << 3,                 ///< @brief No connection.
+  APP_MSG_APP_NOT_RUNNING = 1 << 4,               ///< @brief The other end isn't running.
+  APP_MSG_INVALID_ARGS = 1 << 5,                  ///< @brief Invalid arguments.
+  APP_MSG_BUSY = 1 << 6,                          ///< @brief A message is in flight.
+  APP_MSG_BUFFER_OVERFLOW = 1 << 7,               ///< @brief The buffer is too small.
+  APP_MSG_ALREADY_RELEASED = 1 << 9,              ///< @brief Already released.
+  APP_MSG_CALLBACK_ALREADY_REGISTERED = 1 << 10,  ///< @brief Callback already registered.
+  APP_MSG_CALLBACK_NOT_REGISTERED = 1 << 11,      ///< @brief Callback not registered.
+  APP_MSG_OUT_OF_MEMORY = 1 << 12,                ///< @brief Out of memory.
+  APP_MSG_CLOSED = 1 << 13,                       ///< @brief Not open.
+  APP_MSG_INTERNAL_ERROR = 1 << 14,               ///< @brief Internal error.
+  APP_MSG_INVALID_STATE = 1 << 15,                ///< @brief Wrong state.
+} AppMessageResult;
+
+/// @brief Called with a received message.
+typedef void (*AppMessageInboxReceived)(DictionaryIterator* iterator, void* context);
+/// @brief Called when a received message is dropped.
+typedef void (*AppMessageInboxDropped)(AppMessageResult reason, void* context);
+/// @brief Called when a message was sent.
+typedef void (*AppMessageOutboxSent)(DictionaryIterator* iterator, void* context);
+/// @brief Called when sending failed.
+typedef void (*AppMessageOutboxFailed)(DictionaryIterator* iterator, AppMessageResult reason, void* context);
+
+/// @brief Sets fake_inbox_received.
+void app_message_register_inbox_received(AppMessageInboxReceived callback);
+/// @brief Sets fake_inbox_dropped.
+void app_message_register_inbox_dropped(AppMessageInboxDropped callback);
+/// @brief Sets fake_outbox_sent.
+void app_message_register_outbox_sent(AppMessageOutboxSent callback);
+/// @brief Sets fake_outbox_failed.
+void app_message_register_outbox_failed(AppMessageOutboxFailed callback);
+/// @brief The largest inbox.
+uint32_t app_message_inbox_size_maximum(void);
+/// @brief The largest outbox.
+uint32_t app_message_outbox_size_maximum(void);
+/// @brief Does nothing.
+void app_message_open(uint32_t inbox_size, uint32_t outbox_size);
+/// @brief Empties fake_outbox and returns fake_outbox_result.
+AppMessageResult app_message_outbox_begin(DictionaryIterator** iterator);
+/// @brief Counts into fake_sends.
+void app_message_outbox_send(void);
+
+/// @brief A window.
+typedef struct Window Window;
+
+/// @brief What a window calls.
+typedef struct {
+  void (*load)(Window* window);    ///< @brief When it is shown first.
+  void (*unload)(Window* window);  ///< @brief When it goes away.
+} WindowHandlers;
+
+/// @brief The fake window.
+struct Window {
+  Layer* root;              ///< @brief The layer of the whole display.
+  GColor background;        ///< @brief Background color.
+  WindowHandlers handlers;  ///< @brief Its handlers.
+};
+
+/// @brief A new window, also kept in fake_window.
+Window* window_create(void);
+/// @brief Unloads and frees a window.
+void window_destroy(Window* window);
+/// @brief The window's root layer.
+Layer* window_get_root_layer(Window const* window);
+/// @brief Sets the background color.
+void window_set_background_color(Window* window, GColor color);
+/// @brief Sets the handlers.
+void window_set_window_handlers(Window* window, WindowHandlers handlers);
+/// @brief Loads the window.
+void window_stack_push(Window* window, bool animated);
 
 /// @brief Whether `key` was written.
 bool persist_exists(uint32_t key);
@@ -186,6 +293,15 @@ extern bool fake_connected;     ///< @brief What bluetooth_connection_service_pe
 extern int fake_short_pulses;   ///< @brief Short vibrations so far.
 extern int fake_double_pulses;  ///< @brief Double vibrations so far.
 extern int fake_live_layers;    ///< @brief Layers created and not destroyed.
+
+extern AppMessageInboxReceived fake_inbox_received;  ///< @brief The registered callback.
+extern AppMessageInboxDropped fake_inbox_dropped;    ///< @brief The registered callback.
+extern AppMessageOutboxSent fake_outbox_sent;        ///< @brief The registered callback.
+extern AppMessageOutboxFailed fake_outbox_failed;    ///< @brief The registered callback.
+extern DictionaryIterator fake_outbox;               ///< @brief The last message begun.
+extern AppMessageResult fake_outbox_result;          ///< @brief What app_message_outbox_begin() returns.
+extern int fake_sends;                               ///< @brief Messages sent so far.
+extern Window* fake_window;                          ///< @brief The last window created.
 
 /// @brief Empties the persistent storage and resets the fake_* variables, apart from fake_live_layers.
 void fake_reset(void);
