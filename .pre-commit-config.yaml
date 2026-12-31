@@ -88,21 +88,16 @@ repos:
         pass_filenames: false
       - id: header-c
         name: file header docstring (C)
-        entry: '\A/// @file[^\n]*\n(///[^\n]*\n)*?/// @brief '
+        entry: '\A/\*\*\n \* @file[^\n]*\n( \*(?!/)[^\n]*\n)*? \* @brief '
         language: pygrep
         args: [--multiline, --negate]
-        files: \.[ch]$
-      - id: doc-style-c
-        name: C docstrings use ///
-        entry: '/\*\*(?!/)'
-        language: pygrep
         files: \.[ch]$
       - id: header-hash
-        name: file header comment (shell, TOML, YAML, CMake)
-        entry: '\A(---\n|#!.*\n)?#(?!!)'
+        name: file header comment (shell, CMake)
+        entry: '\A(#!.*\n)?#(?!!)'
         language: pygrep
         args: [--multiline, --negate]
-        files: (\.(sh|toml|ya?ml|cmake)|(^|/)CMakeLists\.txt)$
+        files: (\.(sh|cmake)|(^|/)CMakeLists\.txt)$
       - id: header-js
         name: file header comment (JS)
         entry: '\A(#!.*\n)?/\*\*'

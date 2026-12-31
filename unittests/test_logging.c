@@ -20,7 +20,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// A call that no test expects fails the test.
+/**
+ * @brief Checks the call against the expected one.
+ *
+ * A call that no test expects fails the test.
+ */
 void app_log(uint8_t log_level, char const* src_filename, int src_line_number, char const* fmt, ...) {
   char message[64];
   va_list args;
@@ -33,6 +37,7 @@ void app_log(uint8_t log_level, char const* src_filename, int src_line_number, c
   check_expected_ptr(message);
 }
 
+/// @brief Expects one app_log() call from this file.
 #define EXPECT_LOG(level, line, text)                    \
   do {                                                   \
     expect_uint_value(app_log, log_level, level);        \
@@ -41,6 +46,7 @@ void app_log(uint8_t log_level, char const* src_filename, int src_line_number, c
     expect_string(app_log, message, text);               \
   } while (0)
 
+/// @brief Every level.
 static enum LogLevel const LEVELS[] = {
     LOG_LEVEL_OFF,
     LOG_LEVEL_ERROR,
@@ -50,20 +56,25 @@ static enum LogLevel const LEVELS[] = {
     LOG_LEVEL_DEBUG_VERBOSE,
 };
 
+/// @brief The names of LEVELS.
 static char const* const NAMES[] = {"OFF", "ERROR", "WARN", "INFO", "DEBUG", "DEBUG_VERBOSE"};
+/// @brief The number of LEVELS.
 #define LEVEL_COUNT (sizeof(LEVELS) / sizeof(LEVELS[0]))
 
+/// @brief Test setup: restores the default level.
 static int reset_logger(void** state) {
   MAYBE_UNUSED(state);
   g_logger.set_log_level(DEFAULT_LOG_LEVEL);
   return 0;
 }
 
+/// @brief The logger starts at DEFAULT_LOG_LEVEL.
 static void test_default_level(void** state) {
   MAYBE_UNUSED(state);
   assert_int_equal(g_logger.log_level(), DEFAULT_LOG_LEVEL);
 }
 
+/// @brief Every level has its name.
 static void test_level_to_string(void** state) {
   MAYBE_UNUSED(state);
   for (size_t i = 0; i < LEVEL_COUNT; i++) {
@@ -72,6 +83,7 @@ static void test_level_to_string(void** state) {
   assert_string_equal(log_level_to_string((enum LogLevel)42), "OFF");
 }
 
+/// @brief A level enables itself and the lower ones.
 static void test_is_enabled(void** state) {
   MAYBE_UNUSED(state);
   // Skips OFF as a message level: it is not something to log.
@@ -84,6 +96,7 @@ static void test_is_enabled(void** state) {
   }
 }
 
+/// @brief Each LOG_*() passes its level, file and line.
 static void test_macros_log_at_their_level(void** state) {
   MAYBE_UNUSED(state);
   g_logger.set_log_level(LOG_LEVEL_DEBUG_VERBOSE);
@@ -100,13 +113,18 @@ static void test_macros_log_at_their_level(void** state) {
   LOG_DEBUG_VERBOSE("v");
 }
 
+/// @brief The format arguments are passed on.
 static void test_format_arguments(void** state) {
   MAYBE_UNUSED(state);
   EXPECT_LOG(APP_LOG_LEVEL_ERROR, __LINE__ + 1, "failed 3 times: timeout");
   LOG_ERROR("failed %d times: %s", 3, "timeout");
 }
 
-// Any app_log() call here is unexpected, so it fails the test.
+/**
+ * @brief Level OFF drops everything.
+ *
+ * Any app_log() call here is unexpected, so it fails the test.
+ */
 static void test_filtered_out(void** state) {
   MAYBE_UNUSED(state);
   g_logger.set_log_level(LOG_LEVEL_OFF);
@@ -118,6 +136,7 @@ static void test_filtered_out(void** state) {
   LOG_DEBUG_VERBOSE("v");
 }
 
+/// @brief init_logger() changes nothing without ENV_VAR_DISABLE_LOGGING.
 static void test_init_keeps_logging(void** state) {
   MAYBE_UNUSED(state);
   assert_int_equal(unsetenv(ENV_VAR_DISABLE_LOGGING), 0);
@@ -127,6 +146,7 @@ static void test_init_keeps_logging(void** state) {
   assert_int_equal(g_logger.log_level(), LOG_LEVEL_ERROR);
 }
 
+/// @brief ENV_VAR_DISABLE_LOGGING turns logging off for good.
 static void test_init_disables_logging(void** state) {
   MAYBE_UNUSED(state);
   assert_int_equal(setenv(ENV_VAR_DISABLE_LOGGING, "1", 1), 0);
@@ -140,7 +160,11 @@ static void test_init_disables_logging(void** state) {
   LOG_ERROR("e");
 }
 
-// The macros must be a single statement, or the else binds to the macro's if.
+/**
+ * @brief The macros work in an if without braces.
+ *
+ * They must be a single statement, or the else binds to the macro's if.
+ */
 static void test_macro_in_if_else(void** state) {
   MAYBE_UNUSED(state);
   bool volatile condition = false;
@@ -156,6 +180,7 @@ static void test_macro_in_if_else(void** state) {
   assert_true(took_else);
 }
 
+/// @brief Runs the tests.
 int main(void) {
   struct CMUnitTest const tests[] = {
       cmocka_unit_test(test_default_level),  // First, before anything changes the level.

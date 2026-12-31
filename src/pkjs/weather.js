@@ -3,6 +3,7 @@ const http = require("./http");
 const log = require("./log");
 const messaging = require("./messaging");
 
+/** The API's base URL. */
 const BASE_URL = "https://api.openweathermap.org/data/2.5/";
 
 /**
@@ -23,6 +24,7 @@ const WIND_PER_METERS_PER_SECOND = {
 };
 
 /**
+ * Returns `value`, throwing if it is not a number.
  * @param {unknown} value
  * @param {string} name Field name, for the error.
  * @returns {number}
@@ -34,12 +36,13 @@ function requireNumber(value, name) {
   return value;
 }
 
-/** @param {unknown} value */
+/** Returns `value`, or 0 if it is not a number. @param {unknown} value */
 function numberOrZero(value) {
   return typeof value === "number" ? value : 0;
 }
 
 /**
+ * Converts a temperature of the response.
  * @param {unknown} value Celsius.
  * @param {string} name Field name, for the error.
  * @param {Settings} settings
@@ -57,6 +60,7 @@ function temperature(value, name, settings) {
 }
 
 /**
+ * Converts a wind speed to the requested unit, rounded.
  * @param {unknown} value Meters per second, 0 if missing.
  * @param {Settings} settings
  */
@@ -85,6 +89,7 @@ function windSpeed(value, settings) {
  */
 
 /**
+ * Makes the message with the current weather.
  * @param {CurrentResponse} json
  * @param {Settings} settings
  * @returns {import("./messaging").WatchMessage}
@@ -108,6 +113,7 @@ function parseCurrent(json, settings) {
 }
 
 /**
+ * Makes the message with the high and low temperatures.
  * @param {ForecastResponse} json Only its first 3 hour slot is used.
  * @param {Settings} settings
  * @returns {import("./messaging").WatchMessage}
@@ -151,6 +157,7 @@ function request(url, parse, label) {
 }
 
 /**
+ * Requests the current weather and the forecast, and sends each to the watch.
  * @param {{ latitude: number, longitude: number }} coords
  * @param {Settings} settings
  */

@@ -1,9 +1,13 @@
-// The phone code only uses globals and require(), so the tests run it in a vm sandbox with mocks.
+/**
+ * The tests' mocks. The phone code only uses globals and require(), so they run it in a vm sandbox.
+ */
+
 const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const vm = require("node:vm");
 
+/** The directory of the phone code. */
 const SOURCES = path.join(__dirname, "../../src/pkjs");
 
 /**
@@ -13,7 +17,7 @@ const SOURCES = path.join(__dirname, "../../src/pkjs");
 function loader(context) {
   /** @type {Map<string, { exports: any }>} */
   const cache = new Map();
-  /** @param {string} name e.g. "./http" */
+  /** Loads a module once. @param {string} name e.g. "./http" */
   function load(name) {
     let module = cache.get(name);
     if (!module) {
@@ -28,7 +32,7 @@ function loader(context) {
   return load;
 }
 
-// The Eiffel Tower: mock locations are never anyone's real one.
+/** The Eiffel Tower: mock locations are never anyone's real one. */
 const COORDS = { latitude: 48.8584, longitude: 2.2945 };
 
 /**
@@ -42,24 +46,35 @@ const COORDS = { latitude: 48.8584, longitude: 2.2945 };
  * @property {{ success: (position: object) => void, error: (err: object) => void, options: object }[]} locationRequests
  */
 
+/** A mock XMLHttpRequest, which the test answers with respond() or the on* handlers. */
 class XHR {
+  /** open()'s method. */
   method = "";
+  /** open()'s URL. */
   url = "";
+  /** open()'s async flag. */
   async = false;
-  /** @type {unknown} */
+  /** send()'s body. @type {unknown} */
   body = undefined;
+  /** Set by the code under test, in ms. */
   timeout = 0;
+  /** The response's body. */
   responseText = "";
+  /** The HTTP status. */
   status = 0;
+  /** Called on a response. */
   onload = () => undefined;
+  /** Called on a timeout. */
   ontimeout = () => undefined;
+  /** Called on a network error. */
   onerror = () => undefined;
 
-  /** @param {XHR[]} opened */
+  /** Sent requests are added to `opened`. @param {XHR[]} opened */
   constructor(opened) {
     this.opened = opened;
   }
   /**
+   * Records the request.
    * @param {string} method
    * @param {string} url
    * @param {boolean} async
@@ -67,12 +82,13 @@ class XHR {
   open(method, url, async) {
     Object.assign(this, { method, url, async });
   }
-  /** @param {unknown} body */
+  /** Records the body and the request. @param {unknown} body */
   send(body) {
     this.body = body;
     this.opened.push(this);
   }
   /**
+   * Answers the request.
    * @param {unknown} response
    * @param {number} [status]
    */
@@ -83,7 +99,11 @@ class XHR {
   }
 }
 
-// tzOffset is in minutes, as returned by Date.getTimezoneOffset().
+/**
+ * Runs a module of src/pkjs in a new sandbox.
+ * @param {number} [tzOffset] Minutes, as returned by Date.getTimezoneOffset().
+ * @param {string} [entry] The module to load.
+ */
 function load(tzOffset = 0, entry = "index") {
   /** @type {Env} */
   const env = { listeners: {}, logs: [], sent: [], requests: [], locationRequests: [], require: () => undefined };
@@ -128,10 +148,14 @@ function load(tzOffset = 0, entry = "index") {
   return env;
 }
 
-// The watch's request with the default settings. The key is made up.
+/** The watch's request with the default settings. The key is made up. */
 const SETTINGS = { KEY_API_KEY: "mock-api-key", KEY_TEMPERATURE_UNIT: "C", KEY_WIND_UNIT: "METERS_PER_SECOND", KEY_LOG_LEVEL: "DEBUG" };
 
-// Runs the flow from the watch's message up to the two pending HTTP requests.
+/**
+ * Runs the flow from the watch's message up to the two pending HTTP requests.
+ * @param {number} [tzOffset]
+ * @param {object} [payload]
+ */
 function locate(tzOffset = 0, payload = SETTINGS) {
   const env = load(tzOffset);
   env.listeners.appmessage({ payload });
@@ -140,7 +164,7 @@ function locate(tzOffset = 0, payload = SETTINGS) {
   return { ...env, current, forecast };
 }
 
-/** @param {Record<string, unknown>} [overrides] */
+/** A current weather response. @param {Record<string, unknown>} [overrides] */
 function weather(overrides) {
   return {
     sys: { sunrise: 100000, sunset: 200000 },

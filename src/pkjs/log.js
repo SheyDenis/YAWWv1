@@ -16,14 +16,16 @@ const LEVEL = {
   DEBUG_VERBOSE: 5
 };
 
-/** @typedef {keyof typeof LEVEL} LevelName */
+/** A level's name. @typedef {keyof typeof LEVEL} LevelName */
 
-/** @type {LevelName} */
+/** The level until the watch sends its own. @type {LevelName} */
 const DEFAULT_LEVEL = "DEBUG";
 
+/** The current level. */
 let current = LEVEL[DEFAULT_LEVEL];
 
 /**
+ * Whether `name` is the name of a level.
  * @param {unknown} name
  * @returns {name is LevelName}
  */
@@ -31,12 +33,13 @@ function isLevel(name) {
   return typeof name === "string" && Object.keys(LEVEL).indexOf(name) !== -1;
 }
 
-/** @param {LevelName} name */
+/** Sets the current level. @param {LevelName} name */
 function setLevel(name) {
   current = LEVEL[name];
 }
 
 /**
+ * Makes the function that logs at one level.
  * @param {Exclude<LevelName, "OFF">} name
  * @returns {(message: string) => void}
  */

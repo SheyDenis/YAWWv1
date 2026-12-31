@@ -3,8 +3,10 @@ const log = require("./log");
 const messaging = require("./messaging");
 const weather = require("./weather");
 
+/** Options of getCurrentPosition(), in ms. */
 const LOCATION_OPTIONS = { maximumAge: 10000, timeout: 15000 };
 
+/** Tells the watch that the location request failed. */
 function locationError() {
   log.error("Error requesting location!");
   // KEY_TIMEOUT 0 is the location failure, 1 an HTTP timeout: the watch treats both the same.

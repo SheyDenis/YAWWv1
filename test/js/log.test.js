@@ -1,8 +1,12 @@
+/** Tests of src/pkjs/log.js. */
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { load } = require("./helpers");
 
+/** Every level that logs, lowest first. */
 const LEVELS = ["ERROR", "WARN", "INFO", "DEBUG", "DEBUG_VERBOSE"];
+/** The logging functions, in the order of LEVELS. */
 const METHODS = ["error", "warn", "info", "debug", "verbose"];
 
 /**
@@ -21,7 +25,7 @@ function written(level) {
   return env.logs;
 }
 
-/** @param {number} count */
+/** The lines the first `count` methods write. @param {number} count */
 const lines = (count) => LEVELS.slice(0, count).map((name) => `[${name}] x`);
 
 test("the default level is DEBUG", () => {

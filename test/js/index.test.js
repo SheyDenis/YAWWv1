@@ -1,3 +1,5 @@
+/** Tests of src/pkjs/index.js. */
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { SETTINGS, load, locate, weather } = require("./helpers");

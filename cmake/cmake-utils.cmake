@@ -1,3 +1,9 @@
+# Helpers for the targets of this project.
+
+# Builds a target as C99 without extensions.
+#
+# Parameters:
+#   TARGET: the target.
 MACRO(SET_CMAKE_TARGET_PROPERTIES)
     CMAKE_PARSE_ARGUMENTS(TARGET_PROPERTIES
                           ""

@@ -13,38 +13,52 @@
 
 #include <stdbool.h>
 
+/// @brief The day the calendar starts on.
 enum FirstDayOfWeek {
-  FIRST_DAY_OF_WEEK_SUNDAY,
-  FIRST_DAY_OF_WEEK_MONDAY,
+  FIRST_DAY_OF_WEEK_SUNDAY,  ///< @brief Sunday.
+  FIRST_DAY_OF_WEEK_MONDAY,  ///< @brief Monday, not supported by the calendar yet.
 };
 
+/// @brief The watchface's settings.
 typedef struct Settings {
-  /** The OpenWeatherMap API key. Mask it with mask_api_key() before logging it. */
+  /// @brief The OpenWeatherMap API key. Mask it with mask_api_key() before logging it.
   char const* api_key;
+  /// @brief The unit temperatures are shown in.
   enum TemperatureUnit temperature_unit;
+  /// @brief The unit wind speeds are shown in.
   enum WindUnit wind_unit;
-  /** The calendar's first day. */
+  /// @brief The calendar's first day.
   enum FirstDayOfWeek first_day_of_week;
+  /// @brief Vibrate when Bluetooth connects.
   bool vibrate_on_connect;
+  /// @brief Vibrate when Bluetooth disconnects.
   bool vibrate_on_disconnect;
-  /** Vibrate when fetching the weather fails. */
+  /// @brief Vibrate when fetching the weather fails.
   bool vibrate_on_error;
-  /** Vibrate every this many minutes, 0 to never. */
+  /// @brief Vibrate every this many minutes, 0 to never.
   int vibrate_chime_interval;
-  /** How often to update the weather, in minutes. */
+  /// @brief How often to update the weather, in minutes.
   int weather_update_interval;
 } Settings;
 
-/** The global settings, starting at the defaults of constants.h. */
+/// @brief The global settings, each field starting at its DEFAULT_* of constants.h.
 extern Settings g_settings;
 
-/** The day's name, e.g. "SUNDAY", for logging. */
+/// @brief The day's name, e.g. "SUNDAY", for logging. A value outside the enum gives "SUNDAY", the default.
 char const* first_day_of_week_to_string(enum FirstDayOfWeek day);
 
-/** What to log instead of `api_key`: "****", or "" if there is no key, so that a missing one shows. */
+/**
+ * @brief What to log instead of `api_key`: "****", or "" if there is no key, so that a missing one shows. NULL counts as no
+ * key. Never returns any part of the key.
+ */
 char const* mask_api_key(char const* api_key);
 
-/** The settings as pseudo JSON, with the key masked, for logging. Valid until the next call. */
+/**
+ * @brief The settings as pseudo JSON, with the key masked, for logging.
+ *
+ * The result is one static buffer, which the next call overwrites. Strings aren't escaped: none of them can hold a quote,
+ * as the API key is masked and the rest are fixed names.
+ */
 char const* dump_settings_to_string(Settings const* settings);
 
 #endif  // YAWW_SETTINGS_H_

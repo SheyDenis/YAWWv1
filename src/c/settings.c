@@ -13,12 +13,12 @@
 #include <stddef.h>
 #include <stdio.h>
 
+/// @brief Sizes of this file.
 enum {
-  /** Size of the dump_settings_to_string() buffer: the longest dump and its terminating NUL. */
+  /// @brief Size of the dump_settings_to_string() buffer: the longest dump and its terminating NUL.
   DUMP_BUFFER_SIZE = 384,
 };
 
-/** The singleton of settings.h. Every field starts at its DEFAULT_* of constants.h. */
 Settings g_settings = {
     .api_key = DEFAULT_OPEN_WEATHER_MAP_API_KEY,
     .temperature_unit = DEFAULT_TEMPERATURE_UNIT,
@@ -31,7 +31,6 @@ Settings g_settings = {
     .weather_update_interval = DEFAULT_WEATHER_UPDATE_INTERVAL,
 };
 
-/** A value outside the enum is reported as "SUNDAY", the default. */
 char const* first_day_of_week_to_string(enum FirstDayOfWeek day) {
   switch (day) {
     case FIRST_DAY_OF_WEEK_SUNDAY:
@@ -42,20 +41,15 @@ char const* first_day_of_week_to_string(enum FirstDayOfWeek day) {
   return "SUNDAY";
 }
 
-/** Never returns any part of the key. NULL counts as no key. */
 char const* mask_api_key(char const* api_key) {
   return (api_key == NULL || api_key[0] == '\0') ? "" : "****";
 }
 
-/** The JSON literal of `value`. */
+/// @brief The JSON literal of `value`.
 static char const* bool_to_string(bool value) {
   return value ? "true" : "false";
 }
 
-/**
- * Writes every field into one static buffer, which the next call overwrites. Strings aren't escaped: none of them can
- * hold a quote, as the API key is masked and the rest are fixed names.
- */
 char const* dump_settings_to_string(Settings const* settings) {
   static char buffer[DUMP_BUFFER_SIZE];
   snprintf(buffer,

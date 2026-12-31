@@ -12,19 +12,26 @@
 #include "utils/attributes.h"
 #include "utils/env-vars.h"
 
+/// @brief The logger's current level.
 static enum LogLevel g_log_level = DEFAULT_LOG_LEVEL;
-/** Set by init_logger() when logging is disabled: set_log_level() then does nothing. */
+/// @brief Set by init_logger() when logging is disabled: set_log_level() then does nothing.
 static bool g_log_level_locked = false;
 
+/// @brief Implements Logger's logger_is_enabled.
 static bool logger_is_enabled(enum LogLevel level) {
   return level <= g_log_level;
 }
 
+/// @brief Implements Logger's log_level.
 static enum LogLevel log_level(void) {
   return g_log_level;
 }
 
-// Stands in for app_log() at the filtered out levels: the SDK has no vsnprintf() to forward the arguments with.
+/**
+ * @brief A log_func that drops the message.
+ *
+ * Stands in for app_log() at the filtered out levels: the SDK has no vsnprintf() to forward the arguments with.
+ */
 static void drop_log(uint8_t level, char const* src_filename, int src_line_number, char const* fmt, ...) {
   MAYBE_UNUSED(level);
   MAYBE_UNUSED(src_filename);
@@ -32,9 +39,10 @@ static void drop_log(uint8_t level, char const* src_filename, int src_line_numbe
   MAYBE_UNUSED(fmt);
 }
 
-/** The log_func for messages of `level` while the logger's level is `current`. */
+/// @brief The log_func for messages of `level` while the logger's level is `current`.
 #define LOG_FUNC_FOR(level, current) ((level) <= (current) ? &app_log : &drop_log)
 
+/// @brief Implements Logger's set_log_level: points each log function at app_log() or drop_log().
 static void set_log_level(enum LogLevel level) {
   if (g_log_level_locked) {
     return;

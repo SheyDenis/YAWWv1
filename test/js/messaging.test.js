@@ -1,3 +1,5 @@
+/** Tests of src/pkjs/messaging.js. */
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { load } = require("./helpers");

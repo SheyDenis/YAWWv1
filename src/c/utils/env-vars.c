@@ -12,11 +12,14 @@
 #include <stdlib.h>
 #include <string.h>
 
+/// @brief The values that read as true.
 static char const* const TRUE_VALUES[] = {"1", "true", "TRUE", "yes", "YES", "y", "Y"};
+/// @brief The values that read as false.
 static char const* const FALSE_VALUES[] = {"0", "false", "FALSE", "no", "NO", "n", "N"};
-// Both lists have the same length.
+/// @brief The length of TRUE_VALUES and of FALSE_VALUES, which are equal.
 #define VALUE_COUNT (sizeof(TRUE_VALUES) / sizeof(TRUE_VALUES[0]))
 
+/// @brief The variable's value, or NULL if it is unset.
 static char const* get_env_var_raw(char const* name) {
   return getenv(name);
 }

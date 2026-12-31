@@ -16,6 +16,7 @@
 #include <stddef.h>
 #include <string.h>
 
+/// @brief The settings start at their defaults.
 static void test_defaults(void** state) {
   MAYBE_UNUSED(state);
   assert_string_equal(g_settings.api_key, "YOURKEYHERE");
@@ -25,6 +26,7 @@ static void test_defaults(void** state) {
                       "\"vibrate_on_error\": false, \"vibrate_chime_interval\": 0, \"weather_update_interval\": 30}");
 }
 
+/// @brief Every day has its name.
 static void test_first_day_of_week(void** state) {
   MAYBE_UNUSED(state);
   assert_string_equal(first_day_of_week_to_string(FIRST_DAY_OF_WEEK_SUNDAY), "SUNDAY");
@@ -32,6 +34,7 @@ static void test_first_day_of_week(void** state) {
   assert_string_equal(first_day_of_week_to_string((enum FirstDayOfWeek)42), "SUNDAY");
 }
 
+/// @brief The key is never shown.
 static void test_mask_api_key(void** state) {
   MAYBE_UNUSED(state);
   assert_string_equal(mask_api_key("not-a-real-key"), "****");
@@ -39,7 +42,7 @@ static void test_mask_api_key(void** state) {
   assert_string_equal(mask_api_key(NULL), "");
 }
 
-// The longest value of every field.
+/// @brief The longest value of every field fits the dump's buffer.
 static void test_dump_longest(void** state) {
   MAYBE_UNUSED(state);
   Settings const settings = {
@@ -55,6 +58,7 @@ static void test_dump_longest(void** state) {
   assert_non_null(strstr(dump, "\"weather_update_interval\": -2147483648}"));
 }
 
+/// @brief Runs the tests.
 int main(void) {
   struct CMUnitTest const tests[] = {
       cmocka_unit_test(test_defaults),

@@ -1,105 +1,137 @@
+/**
+ * @file yaww.c
+ * @author SheyDenis@users.noreply.github.com
+ * @brief The watchface: its window, the event handlers and the weather.
+ * @date 12026-12-31
+ *
+ */
+
 #include "logging.h"
 #include "settings.h"
 #include "utils/attributes.h"
 
 #include <pebble.h>
+/// @brief Unused.
 #define DEBUG 0
-#define KEY_SUNRISE 0
-#define KEY_SUNSET 1
-#define KEY_TEMPERATURE 2
-#define KEY_MAX 3
-#define KEY_MIN 4
-#define KEY_WIND 5
-#define KEY_HUMIDITY 6
-#define KEY_CLOUDS 7
-#define KEY_CONDITION 10
-#define KEY_API_KEY 11
-#define KEY_TEMPERATURE_UNIT 12
-#define KEY_WIND_UNIT 13
-#define KEY_LOG_LEVEL 14
-#define KEY_WUPDATED_TIME_STRING 20
-#define KEY_CONNECTION_STATUS 21
-#define KEY_DATA 30
-#define KEY_TIMEOUT 99
+#define KEY_SUNRISE 0                ///< @brief Sunrise time.
+#define KEY_SUNSET 1                 ///< @brief Sunset time.
+#define KEY_TEMPERATURE 2            ///< @brief Current temperature.
+#define KEY_MAX 3                    ///< @brief High temperature.
+#define KEY_MIN 4                    ///< @brief Low temperature.
+#define KEY_WIND 5                   ///< @brief Wind speed.
+#define KEY_HUMIDITY 6               ///< @brief Humidity, in percent.
+#define KEY_CLOUDS 7                 ///< @brief Cloudiness, in percent.
+#define KEY_CONDITION 10             ///< @brief Weather condition, also its persist key.
+#define KEY_API_KEY 11               ///< @brief OpenWeatherMap API key.
+#define KEY_TEMPERATURE_UNIT 12      ///< @brief Temperature unit's name.
+#define KEY_WIND_UNIT 13             ///< @brief Wind unit's name.
+#define KEY_LOG_LEVEL 14             ///< @brief Log level's name.
+#define KEY_WUPDATED_TIME_STRING 20  ///< @brief Persist key of the last weather update's time.
+#define KEY_CONNECTION_STATUS 21     ///< @brief Persist key of the Bluetooth connection state.
+#define KEY_DATA 30                  ///< @brief Persist key of struct WeatherData.
+#define KEY_TIMEOUT 99               ///< @brief The phone failed to get the location, or timed out.
 
+/// @brief Counts, buffer sizes and text positions.
 enum {
-  DAYS_PER_WEEK = 7,
-  DECIMAL_BASE = 10,
-  MAX_RETRIES = 10,
-  // Text buffer sizes
-  BATTERY_BUFFER_SIZE = 6,
-  TIME_BUFFER_SIZE = 6,
-  SUN_TIME_BUFFER_SIZE = 8,
-  SUN_TIMES_BUFFER_SIZE = 16,
-  DATE_BUFFER_SIZE = 18,
-  WHC_BUFFER_SIZE = 24,
-  HIGH_LOW_BUFFER_SIZE = 26,
-  CONDITION_BUFFER_SIZE = 15,
-  CALENDAR_BUFFER_SIZE = 9,
-  // Positions of the second week in a calendar day's text
-  CALENDAR_SECOND_NEWLINE = 5,
-  CALENDAR_SECOND_TENS = 6,
-  CALENDAR_SECOND_ONES = 7,
-  // app_log() truncates long messages
-  LOG_CHUNK_SIZE = 80,
+  DAYS_PER_WEEK = 7,            ///< @brief Days in a week.
+  DECIMAL_BASE = 10,            ///< @brief Base of the calendar's day numbers.
+  MAX_RETRIES = 10,             ///< @brief Failed weather updates after which there are no immediate retries.
+  BATTERY_BUFFER_SIZE = 6,      ///< @brief Battery text buffer size.
+  TIME_BUFFER_SIZE = 6,         ///< @brief Time text buffer size.
+  SUN_TIME_BUFFER_SIZE = 8,     ///< @brief Buffer size of one sunrise or sunset text.
+  SUN_TIMES_BUFFER_SIZE = 16,   ///< @brief Buffer size of the sunrise and sunset text.
+  DATE_BUFFER_SIZE = 18,        ///< @brief Date text buffer size.
+  WHC_BUFFER_SIZE = 24,         ///< @brief Wind, humidity and clouds text buffer size.
+  HIGH_LOW_BUFFER_SIZE = 26,    ///< @brief High and low text buffer size.
+  CONDITION_BUFFER_SIZE = 15,   ///< @brief Condition text buffer size.
+  CALENDAR_BUFFER_SIZE = 9,     ///< @brief Buffer size of a calendar day's text.
+  CALENDAR_SECOND_NEWLINE = 5,  ///< @brief Index of the second newline in a calendar day's text.
+  CALENDAR_SECOND_TENS = 6,     ///< @brief Index of the second week's tens digit.
+  CALENDAR_SECOND_ONES = 7,     ///< @brief Index of the second week's ones digit.
+  LOG_CHUNK_SIZE = 80,          ///< @brief Longest piece of a message: app_log() truncates long ones.
 };
 
-static Window* s_main_window;                            // Main window
-static TextLayer* s_bt_status_layer;                     // BT status layer
-static TextLayer* s_battery_status_layer;                // Battery status layer
-static TextLayer* s_time_layer;                          // Time layer
-static TextLayer* s_sun_times_layer;                     // Sunrise and sunset layer
-static TextLayer* s_today_date_layer;                    // Date layer
-static TextLayer* s_today_date_underscore_layer;         // Underscore below the date
-static TextLayer* s_wupdated_layer;                      // When was the weather last updated
-static TextLayer* s_temperature_layer;                   // Weather layer
-static TextLayer* s_high_low_layer;                      // High-low temperature layer
-static TextLayer* s_whc_layer;                           // Wind, Humidity, Cloudiness layer
-static TextLayer* s_condition_layer;                     // Condition layer
-static TextLayer* s_calendar_back_layer;                 // Calendar back layer
-static TextLayer* s_calendar_days_layer[DAYS_PER_WEEK];  // Calendar days layer
+static Window* s_main_window;                            ///< @brief Main window.
+static TextLayer* s_bt_status_layer;                     ///< @brief Bluetooth status.
+static TextLayer* s_battery_status_layer;                ///< @brief Battery status.
+static TextLayer* s_time_layer;                          ///< @brief Time.
+static TextLayer* s_sun_times_layer;                     ///< @brief Sunrise and sunset.
+static TextLayer* s_today_date_layer;                    ///< @brief Date.
+static TextLayer* s_today_date_underscore_layer;         ///< @brief Underscore below the date.
+static TextLayer* s_wupdated_layer;                      ///< @brief When the weather was last updated.
+static TextLayer* s_temperature_layer;                   ///< @brief Temperature.
+static TextLayer* s_high_low_layer;                      ///< @brief High and low temperature.
+static TextLayer* s_whc_layer;                           ///< @brief Wind, humidity and cloudiness.
+static TextLayer* s_condition_layer;                     ///< @brief Weather condition.
+static TextLayer* s_calendar_back_layer;                 ///< @brief Background of the calendar.
+static TextLayer* s_calendar_days_layer[DAYS_PER_WEEK];  ///< @brief A calendar column per weekday.
 
 // static int s_fail_retry = 0; // How many times retried get_weather() if it failed to send app_msg
 // static int s_timeouts = 0; // How many timeouts happened while trying to get current weather
-static char s_wupdated_time_string[] = "Never.   ";  // Time stamp (string) of when the weather was last updated
-static bool s_connection_status = true;              // Connection status the last time it was checked
-static char s_condition[] = "Nothing yet.";          // Weather condition string
+static char s_wupdated_time_string[] = "Never.   ";  ///< @brief When the weather was last updated, as shown.
+static bool s_connection_status = true;              ///< @brief Bluetooth connection state the last time it was checked.
+static char s_condition[] = "Nothing yet.";          ///< @brief Weather condition.
 
-// Persisted as is under KEY_DATA: keep the fields, all long, in this order so that already stored weather still loads
+/**
+ * @brief The weather.
+ *
+ * Persisted as is under KEY_DATA: keep the fields, all long, in this order so that already stored weather still loads.
+ */
 struct WeatherData {
-  long sunrise;
-  long sunset;
-  long temperature;
-  long max;
-  long min;
-  long wind;
-  long humidity;
-  long clouds;
-  long failed_count;
-  long updated_time;
+  long sunrise;       ///< @brief Sunrise, in local time.
+  long sunset;        ///< @brief Sunset, in local time.
+  long temperature;   ///< @brief Current temperature.
+  long max;           ///< @brief High temperature.
+  long min;           ///< @brief Low temperature.
+  long wind;          ///< @brief Wind speed.
+  long humidity;      ///< @brief Humidity, in percent.
+  long clouds;        ///< @brief Cloudiness, in percent.
+  long failed_count;  ///< @brief Failed updates since the last successful one.
+  long updated_time;  ///< @brief When the weather was last received.
 };
+/// @brief The last received weather. Counts as failed until there is one.
 static struct WeatherData s_weather = {.failed_count = 1};
 
-void update_bt_status(bool status);  // Update bluetooth connection status
-bool check_bt_status(void);          // Checks wheter we have a connection via update_bt_status and returns the status
-void update_battery_status(BatteryChargeState charge_state);                                        // Update battery level and status
-void update_time(void);                                                                             // Update the time
-void update_sun_times(long sunrise, long sunset);                                                   // Update sunrise and sunset
-void update_date(void);                                                                             // Update the date line
-void inbox_received_callback(DictionaryIterator* iterator, void* context);                          // Self explanatory
-void inbox_dropped_callback(AppMessageResult reason, void* context);                                // Self explanatory
-void outbox_failed_callback(DictionaryIterator* iterator, AppMessageResult reason, void* context);  // Self explanatory
-void outbox_sent_callback(DictionaryIterator* iterator, void* context);                             // Self explanatory
-void update_weather(void);                                                                          // Request to update the weather
-void update_temperature(int temp);                                                                  // Update the temperature
-void update_high_low(int high, int low);                                                            // Update the high and low temperatures
-void update_whc(int wind, int humidity, int clouds);               // Update wind speed, humidity %, clouds %
-void update_condition(char condition[]);                           // Update weather condition
-void update_calendar(void);                                        // Update the calendar
-void tick_handler(struct tm* tick_time, TimeUnits units_changed);  // Handle minute ticks
-void main_window_load(Window* window);                             // Load window with layers
-void main_window_unload(Window* window);                           // Unload window of layers
+/// @brief Shows the Bluetooth state, vibrating on a change if set to.
+void update_bt_status(bool status);
+/// @brief Updates the Bluetooth state with update_bt_status() and returns it.
+bool check_bt_status(void);
+/// @brief Shows the battery level, with a "+" while charging.
+void update_battery_status(BatteryChargeState charge_state);
+/// @brief Shows the time, and vibrates for the chime if it is due.
+void update_time(void);
+/// @brief Shows the sunrise and sunset times.
+void update_sun_times(long sunrise, long sunset);
+/// @brief Shows the date.
+void update_date(void);
+/// @brief Stores and shows the weather sent by the phone, or retries on KEY_TIMEOUT.
+void inbox_received_callback(DictionaryIterator* iterator, void* context);
+/// @brief Retries the weather update after a dropped message.
+void inbox_dropped_callback(AppMessageResult reason, void* context);
+/// @brief Retries the weather update after a failed send.
+void outbox_failed_callback(DictionaryIterator* iterator, AppMessageResult reason, void* context);
+/// @brief Logs that the request was sent.
+void outbox_sent_callback(DictionaryIterator* iterator, void* context);
+/// @brief Asks the phone for the weather.
+void update_weather(void);
+/// @brief Shows the current temperature.
+void update_temperature(int temp);
+/// @brief Shows the high and low temperatures.
+void update_high_low(int high, int low);
+/// @brief Shows the wind speed, humidity and cloudiness.
+void update_whc(int wind, int humidity, int clouds);
+/// @brief Shows the weather condition.
+void update_condition(char condition[]);
+/// @brief Shows this week's and next week's dates, highlighting today.
+void update_calendar(void);
+/// @brief Updates the time, and at its times the date, calendar and weather.
+void tick_handler(struct tm* tick_time, TimeUnits units_changed);
+/// @brief Creates the window's layers.
+void main_window_load(Window* window);
+/// @brief Destroys the window's layers.
+void main_window_unload(Window* window);
 
+/// @brief Restores the persisted weather, if there is any.
 static void load_weather(void) {
   if (persist_exists(KEY_DATA)) {
     persist_read_data(KEY_DATA, &s_weather, sizeof(s_weather));
@@ -108,12 +140,14 @@ static void load_weather(void) {
   }
 }
 
+/// @brief Persists the weather.
 static void save_weather(void) {
   persist_write_data(KEY_DATA, &s_weather, sizeof(s_weather));
   persist_write_string(KEY_CONDITION, s_condition);
   persist_write_string(KEY_WUPDATED_TIME_STRING, s_wupdated_time_string);
 }
 
+/// @brief Logs the settings at debug level, in chunks of LOG_CHUNK_SIZE.
 static void log_settings(void) {
   char const* dump = dump_settings_to_string(&g_settings);
   for (size_t i = 0; i < strlen(dump); i += LOG_CHUNK_SIZE) {
@@ -121,7 +155,11 @@ static void log_settings(void) {
   }
 }
 
-// Takes a copy of the iterator, so the caller's read position stays put.
+/**
+ * @brief Logs each tuple of a message at debug level, with the API key masked.
+ *
+ * Takes a copy of the iterator, so the caller's read position stays put.
+ */
 static void log_message(char const* label, DictionaryIterator iterator) {
   for (Tuple* tuple = dict_read_first(&iterator); tuple != NULL; tuple = dict_read_next(&iterator)) {
     if (tuple->type != TUPLE_CSTRING) {
@@ -133,6 +171,7 @@ static void log_message(char const* label, DictionaryIterator iterator) {
   }
 }
 
+/// @brief Writes the settings the phone needs into a weather request.
 static void build_weather_request(DictionaryIterator* iterator) {
   dict_write_cstring(iterator, KEY_API_KEY, g_settings.api_key);
   dict_write_cstring(iterator, KEY_TEMPERATURE_UNIT, temperature_unit_to_string(g_settings.temperature_unit));
@@ -140,6 +179,7 @@ static void build_weather_request(DictionaryIterator* iterator) {
   dict_write_cstring(iterator, KEY_LOG_LEVEL, log_level_to_string(g_logger.log_level()));
 }
 
+/// @brief Creates the window, subscribes to the services and requests the weather if it is stale.
 static void init(void) {
   // Create main Window element and assign to pointer
   init_logger();
@@ -196,6 +236,7 @@ static void init(void) {
   light_enable_interaction();  // Turn on the light when the watchface is started
 }
 
+/// @brief Persists the connection state and releases the services and the window.
 static void deinit(void) {
   persist_write_bool(KEY_CONNECTION_STATUS, s_connection_status);
   battery_state_service_unsubscribe();
@@ -204,6 +245,7 @@ static void deinit(void) {
   window_destroy(s_main_window);
 }
 
+/// @brief Runs the watchface.
 int main(void) {
   init();
   app_event_loop();

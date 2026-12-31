@@ -1,3 +1,5 @@
+/** Tests of src/pkjs/weather.js. */
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { COORDS, SETTINGS, load, weather } = require("./helpers");

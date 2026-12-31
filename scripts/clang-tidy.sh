@@ -6,6 +6,7 @@ shopt -s globstar
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 # newlib's headers, which clang doesn't find by itself.
 newlib="$PWD/.pebble/pebble-sdk/SDKs/current/toolchain/arm-none-eabi/arm-none-eabi/include"
+# Stays 1 once a platform fails, so the others still run.
 status=0
 for platform in aplite basalt diorite emery flint; do
   dir="cmake-build-tidy/$platform"

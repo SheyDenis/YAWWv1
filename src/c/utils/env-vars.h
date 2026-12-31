@@ -18,28 +18,28 @@
 #include <stdbool.h>
 
 #ifndef ENV_VAR_OPEN_WEATHER_MAP_API_KEY
-/** String: the OpenWeatherMap API key. */
+/// @brief String: the OpenWeatherMap API key.
 #define ENV_VAR_OPEN_WEATHER_MAP_API_KEY "OPEN_WEATHER_MAP_API_KEY"
 #endif  // ENV_VAR_OPEN_WEATHER_MAP_API_KEY
 
 #ifndef ENV_VAR_DISABLE_LOGGING
-/** Bool: turns logging off, read by init_logger(). */
+/// @brief Bool: turns logging off, read by init_logger().
 #define ENV_VAR_DISABLE_LOGGING "DISABLE_LOGGING"
-/** Logging stays on if ENV_VAR_DISABLE_LOGGING is unset. */
+/// @brief Logging stays on if ENV_VAR_DISABLE_LOGGING is unset.
 #define ENV_VAR_DISABLE_LOGGING_DEFAULT false
 #endif  // ENV_VAR_DISABLE_LOGGING
 
-/** Whether the variable is set, even to an empty string. */
+/// @brief Whether the variable is set, even to an empty string.
 bool has_env_var(char const* name);
 
 /**
- * The variable as a bool. "1", "true", "TRUE", "yes", "YES", "y" and "Y" are true; "0", "false", "FALSE", "no", "NO",
+ * @brief The variable as a bool. "1", "true", "TRUE", "yes", "YES", "y" and "Y" are true; "0", "false", "FALSE", "no", "NO",
  * "n" and "N" are false. Returns default_value if the variable is unset or holds anything else.
  */
 bool get_env_var_bool(char const* name, bool default_value);
 
 /**
- * The variable's value, or default_value if it is unset. An empty value is returned as is. The result points into the
+ * @brief The variable's value, or default_value if it is unset. An empty value is returned as is. The result points into the
  * environment: don't modify or free it, and copy it to keep it past a change of the environment.
  */
 char const* get_env_var_str(char const* name, char const* default_value);

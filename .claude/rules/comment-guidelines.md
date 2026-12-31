@@ -8,7 +8,8 @@ These apply to every file that can hold comments. Language specifics are in `.cl
 
 A docstring is required for:
 
-- Every file: a header that states its intention.
+- Every source file and script: a header that states its intention. Files whose purpose is obvious, such as tool configs
+  (`pyproject.toml`, `conanfile.txt`, `.clang-tidy`), need none.
 - Every class, struct, enum, union, typedef and similar type.
 - Every function and method, including private, static and nested ones.
 - Every constant: constant variables, macros and other definitions.
