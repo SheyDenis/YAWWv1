@@ -4,6 +4,6 @@ set -euo pipefail
 # The repository root.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 uv sync --project "$ROOT" --locked
-# JS dev tools (biome, typescript); the watchface itself has no npm dependencies.
+# JS dev tools (biome, typescript) and the phone code's dependencies.
 npm ci --prefix "$ROOT"
 "$ROOT/scripts/pebble.sh" sdk install "${1:-4.44}"

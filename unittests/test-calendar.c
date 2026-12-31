@@ -28,6 +28,14 @@
 /// @brief Sydney, south of the equator: daylight saving from 2026-10-04 to 2027-04-04.
 #define SYDNEY "AEST-10AEDT,M10.1.0,M4.1.0/3"
 
+/// @brief Ignores the SDK's logging.
+void app_log(uint8_t log_level, char const* src_filename, int src_line_number, char const* fmt, ...) {
+  MAYBE_UNUSED(log_level);
+  MAYBE_UNUSED(src_filename);
+  MAYBE_UNUSED(src_line_number);
+  MAYBE_UNUSED(fmt);
+}
+
 /// @brief A moment and the calendar it should give.
 struct Case {
   char const* zone;               ///< @brief TZ rule.

@@ -27,6 +27,7 @@ struct WeatherData {
   long clouds;        ///< @brief Cloudiness, in percent.
   long failed_count;  ///< @brief Failed updates since the last successful one.
   long updated_time;  ///< @brief When the weather was last received.
+  long wind_unit;     ///< @brief The enum WindUnit of `wind`.
 };
 
 /// @brief The last received weather.

@@ -9,9 +9,11 @@
 #include "keys.h"
 #include "messaging.h"
 #include "settings.h"
+#include "ui/calendar-layer.h"
 #include "ui/ui-layer.h"
 #include "ui/weather-layer.h"
 #include "utils/attributes.h"
+#include "utils/pebble-strings.h"
 #include "weather.h"
 
 #include <pebble.h>
@@ -32,20 +34,23 @@ void app_log(uint8_t log_level, char const* src_filename, int src_line_number, c
   va_start(args, fmt);
   vsnprintf(message, sizeof(message), fmt, args);
   va_end(args);
-  assert_null(strstr(message, g_settings.api_key));
+  if (settings_has_api_key()) {
+    assert_null(strstr(message, g_settings.api_key));
+  }
 }
 
 /// @brief Test setup: the fakes' defaults, and weather that was just updated.
 static int reset(void** state) {
   MAYBE_UNUSED(state);
   fake_reset();
+  snprintf(g_settings.api_key, sizeof(g_settings.api_key), "%s", "not-a-real-key");
   weather_mark_updated(0);
   return 0;
 }
 
 /// @brief Starts a message as the phone would send it. Only one at a time: they share their storage.
 static void begin_message(DictionaryIterator* message) {
-  static uint8_t buffer[64];
+  static uint8_t buffer[64];  // Fits the settings the tests send.
   dict_write_begin(message, buffer, sizeof(buffer));
 }
 
@@ -62,7 +67,7 @@ static void test_request(void** state) {
   } const expected[] = {{.key = KEY_API_KEY, .text = g_settings.api_key},
                         {.key = KEY_TEMPERATURE_UNIT, .text = "C"},
                         {.key = KEY_WIND_UNIT, .text = "METERS_PER_SECOND"},
-                        {.key = KEY_LOG_LEVEL, .text = "DEBUG"}};
+                        {.key = KEY_LOG_LEVEL, .text = "INFO"}};
 
   Tuple const* tuple = dict_read_first(&fake_outbox);
   for (size_t i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i) {
@@ -161,22 +166,66 @@ static void test_no_retry_disconnected(void** state) {
   assert_true(weather_has_failed());
 }
 
+/// @brief New settings are stored, saved and used in a request, without counting as received weather.
+static void test_receive_settings(void** state) {
+  MAYBE_UNUSED(state);
+  DictionaryIterator message;
+  begin_message(&message);
+  dict_write_cstring(&message, KEY_API_KEY, "new-mock-key");
+  dict_write_int32(&message, KEY_WIND_UNIT, WIND_UNIT_MILES_PER_HOUR);
+  dict_write_end(&message);
+
+  fake_inbox_received(&message, NULL);
+
+  assert_string_equal(g_settings.api_key, "new-mock-key");
+  assert_int_equal(g_settings.wind_unit, WIND_UNIT_MILES_PER_HOUR);
+  assert_true(persist_exists(KEY_SETTINGS));
+  assert_false(persist_exists(KEY_DATA));
+  assert_true(weather_has_failed());
+  assert_int_equal(fake_sends, 1);
+  g_settings.wind_unit = WIND_UNIT_METERS_PER_SECOND;
+}
+
+/// @brief Without an API key nothing is requested, and no failure is counted.
+static void test_no_api_key(void** state) {
+  MAYBE_UNUSED(state);
+  g_settings.api_key[0] = '\0';
+  messaging_request_weather();
+  messaging_weather_failed();
+  assert_int_equal(fake_sends, 0);
+  assert_false(weather_has_failed());
+}
+
+/// @brief A value outside the SDK's enums has no name.
+static void test_unknown_names(void** state) {
+  MAYBE_UNUSED(state);
+  assert_string_equal(app_message_result_to_string(APP_MSG_BUSY), "APP_MSG_BUSY");
+  assert_string_equal(app_message_result_to_string((AppMessageResult)3), "UNKNOWN");
+  assert_string_equal(tuple_type_to_string(TUPLE_INT), "TUPLE_INT");
+  assert_string_equal(tuple_type_to_string((TupleType)42), "UNKNOWN");
+}
+
 /// @brief Runs the tests.
 int main(void) {
   setenv("TZ", "UTC", 1);
   messaging_open();
   g_weather_layer.create(GRect(0, SCALE_Y(15), PBL_DISPLAY_WIDTH, SCALE_Y(105)));
+  g_calendar_layer.create(GRect(0, SCALE_Y(121), PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT - SCALE_Y(121)));
   struct CMUnitTest const tests[] = {
+      cmocka_unit_test_setup(test_unknown_names, reset),
       cmocka_unit_test_setup(test_request, reset),
       cmocka_unit_test_setup(test_request_busy, reset),
       cmocka_unit_test_setup(test_receive_weather, reset),
       cmocka_unit_test_setup(test_receive_empty, reset),
+      cmocka_unit_test_setup(test_receive_settings, reset),
+      cmocka_unit_test_setup(test_no_api_key, reset),
       cmocka_unit_test_setup(test_timeout_retries, reset),
       cmocka_unit_test_setup(test_message_failures, reset),
       cmocka_unit_test_setup(test_vibrates_on_error, reset),
       cmocka_unit_test_setup(test_no_retry_disconnected, reset),
   };
   int const failed = cmocka_run_group_tests(tests, NULL, NULL);
+  g_calendar_layer.destroy();
   g_weather_layer.destroy();
   return failed;
 }

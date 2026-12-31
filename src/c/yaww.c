@@ -69,6 +69,7 @@ static void tick_handler(struct tm* tick_time, TimeUnits units_changed) {
 /// @brief Creates the window, subscribes to the services and requests the weather if it is stale.
 static void init(void) {
   LOG_INFO("Watchface started");
+  settings_load();
   log_settings();
   main_window_create();
   tick_timer_service_subscribe(MINUTE_UNIT, tick_handler);

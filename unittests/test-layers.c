@@ -137,12 +137,16 @@ static void test_weather(void** state) {
   dict_write_cstring(&message, KEY_CONDITION, "Thunderstorm");
   dict_write_end(&message);
   weather_set_field(dict_read_first(&message));
-  weather_mark_updated(NOW);
   g_settings.wind_unit = WIND_UNIT_KILOMETERS_PER_HOUR;
+  weather_mark_updated(NOW);
+  // Keeps the unit it was received in.
+  g_settings.wind_unit = WIND_UNIT_METERS_PER_SECOND;
 
   weather_layer_update();
+  assert_string_equal(condition->text, "No API key.");
+  g_settings.api_key[0] = 'k';
+  weather_layer_update();
 
-  g_settings.wind_unit = WIND_UNIT_METERS_PER_SECOND;
   assert_string_equal(sun_times->text, "R:13:05\nS:14:05");
   assert_string_equal(updated->text, "13:05");
   assert_string_equal(temperature->text, "-100°");
@@ -168,6 +172,7 @@ static void test_weather(void** state) {
   weather_mark_updated(NOW);
   weather_layer_update();
   assert_int_equal(updated->background.argb, GColorClear.argb);
+  g_settings.api_key[0] = '\0';
   g_weather_layer.destroy();
 }
 

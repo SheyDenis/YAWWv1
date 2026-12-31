@@ -103,7 +103,9 @@ static void test_save_and_load(void** state) {
   MAYBE_UNUSED(state);
   set_number(KEY_TEMPERATURE, 21);
   set_condition("Clouds");
+  g_settings.wind_unit = WIND_UNIT_MILES_PER_HOUR;
   weather_mark_updated(3600);
+  g_settings.wind_unit = WIND_UNIT_METERS_PER_SECOND;
   weather_save();
 
   set_number(KEY_TEMPERATURE, 0);
@@ -113,6 +115,7 @@ static void test_save_and_load(void** state) {
 
   assert_int_equal(weather_data()->temperature, 21);
   assert_int_equal(weather_data()->updated_time, 3600);
+  assert_int_equal(weather_data()->wind_unit, WIND_UNIT_MILES_PER_HOUR);
   assert_string_equal(weather_condition(), "Clouds");
   assert_string_equal(weather_updated_text(), "01:00");
 }

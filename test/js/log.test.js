@@ -28,8 +28,8 @@ function written(level) {
 /** The lines the first `count` methods write. @param {number} count */
 const lines = (count) => LEVELS.slice(0, count).map((name) => `[${name}] x`);
 
-test("the default level is DEBUG", () => {
-  assert.deepEqual(written(undefined), lines(4));
+test("the default level is INFO", () => {
+  assert.deepEqual(written(undefined), lines(3));
 });
 
 test("only messages up to the log level are written", () => {

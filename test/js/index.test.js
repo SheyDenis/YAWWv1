@@ -4,9 +4,17 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { SETTINGS, load, locate, weather } = require("./helpers");
 
-test("loading registers the two listeners and does nothing else", () => {
+/**
+ * The response of the settings page: what Clay's Save returns.
+ * @param {Record<string, unknown>} values By message key name.
+ */
+function saved(values) {
+  return encodeURIComponent(JSON.stringify(Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { value }]))));
+}
+
+test("loading registers the listeners and does nothing else", () => {
   const env = load();
-  assert.deepEqual(Object.keys(env.listeners).sort(), ["appmessage", "ready"]);
+  assert.deepEqual(Object.keys(env.listeners).sort(), ["appmessage", "ready", "showConfiguration", "webviewclosed"]);
   assert.equal(env.locationRequests.length + env.requests.length + env.sent.length, 0);
 });
 
@@ -81,4 +89,53 @@ test("the watch's log level is applied, and an unknown one is reported", () => {
   const unknown = load();
   unknown.listeners.appmessage({ payload: { ...SETTINGS, KEY_LOG_LEVEL: "LOUD" } });
   assert.equal(unknown.logs[0], "[WARN] Unknown log level: LOUD");
+});
+
+for (const platform of [undefined, "pypkjs"]) {
+  test(`the settings page is a local data: URL (${platform || "phone"})`, () => {
+    const env = load(0, "index", platform);
+    env.listeners.ready({});
+    env.listeners.showConfiguration({});
+    assert.equal(env.opened.length, 1);
+    assert.match(env.opened[0], /^data:text\/html;charset=utf-8,/);
+    const html = decodeURIComponent(env.opened[0].slice(env.opened[0].indexOf(",") + 1));
+    assert.ok(!html.includes("$$RETURN_TO$$"));
+    assert.ok(!html.includes("clay.pebble.com"));
+    const expected = platform
+      ? "window.returnTo=decodeURIComponent(location.search.split('return_to=')[1]),"
+      : 'window.returnTo="pebblejs://close#",';
+    assert.ok(html.includes(expected));
+    assert.ok(html.includes("KEY_API_KEY"));
+  });
+}
+
+test("saved settings are sent to the watch as numbers, without logging the key", () => {
+  const env = load();
+  env.require("./log").setLevel("DEBUG");
+  env.listeners.webviewclosed({
+    response: saved({
+      KEY_API_KEY: SETTINGS.KEY_API_KEY,
+      KEY_TEMPERATURE_UNIT: 1,
+      KEY_LIGHT_ON_START: false,
+      KEY_VIBRATE_ON_ERROR: true,
+      KEY_WEATHER_UPDATE_INTERVAL: 15
+    })
+  });
+  assert.deepEqual(env.sent[0].dictionary, { 11: SETTINGS.KEY_API_KEY, 12: 1, 19: 0, 18: 1, 23: 15 });
+  env.sent[0].success({});
+  assert.ok(!env.logs.join("\n").includes(SETTINGS.KEY_API_KEY));
+});
+
+test("a cancelled settings page sends and stores nothing", () => {
+  const env = load();
+  env.listeners.webviewclosed({ response: "" });
+  env.listeners.webviewclosed({});
+  assert.equal(env.sent.length + env.storage.size, 0);
+});
+
+test("an unusable response of the settings page is reported, without its content", () => {
+  const env = load();
+  env.listeners.webviewclosed({ response: "CANCELLED" });
+  assert.equal(env.sent.length, 0);
+  assert.deepEqual(env.logs, ["[ERROR] Unusable response of the settings page"]);
 });

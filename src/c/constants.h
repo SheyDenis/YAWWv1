@@ -10,8 +10,8 @@
 #define YAWW_CONSTANTS_H_
 
 #ifndef DEFAULT_LOG_LEVEL
-/// @brief The logger's level at startup, an enum LogLevel.
-#define DEFAULT_LOG_LEVEL LOG_LEVEL_DEBUG
+/// @brief The logger's level until one is set, an enum LogLevel.
+#define DEFAULT_LOG_LEVEL LOG_LEVEL_INFO
 #endif
 
 #ifndef DEFAULT_TEMPERATURE_UNIT
@@ -25,8 +25,8 @@
 #endif
 
 #ifndef DEFAULT_OPEN_WEATHER_MAP_API_KEY
-/// @brief The OpenWeatherMap API key: a placeholder, never commit a real one.
-#define DEFAULT_OPEN_WEATHER_MAP_API_KEY "YOURKEYHERE"
+/// @brief The OpenWeatherMap API key until one is set: none. Never commit a real one.
+#define DEFAULT_OPEN_WEATHER_MAP_API_KEY ""
 #endif
 
 #ifndef DEFAULT_FIRST_DAY_OF_WEEK

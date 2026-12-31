@@ -12,15 +12,6 @@ SET_SANITIZER_FLAGS(TARGET test-units)
 TARGET_LINK_LIBRARIES(test-units PRIVATE cmocka::cmocka)
 ADD_TEST(NAME test-units COMMAND test-units)
 
-ADD_EXECUTABLE(test-settings test-settings.c "${PROJECT_SOURCE_DIR}/src/c/settings.c"
-               "${PROJECT_SOURCE_DIR}/src/c/units.c")
-SET_CMAKE_TARGET_PROPERTIES(TARGET test-settings)
-TARGET_INCLUDE_DIRECTORIES(test-settings PRIVATE "${PROJECT_SOURCE_DIR}/src/c")
-SET_COMPILER_WARNING_FLAGS(TARGET test-settings)
-SET_SANITIZER_FLAGS(TARGET test-settings)
-TARGET_LINK_LIBRARIES(test-settings PRIVATE cmocka::cmocka)
-ADD_TEST(NAME test-settings COMMAND test-settings)
-
 # The SDK's headers, and those `uv run poe build` generates, which pebble.h includes.
 SET(PEBBLE_SDK_PLATFORMS "${PROJECT_SOURCE_DIR}/.pebble/pebble-sdk/SDKs/current/sdk-core/pebble")
 SET(PEBBLE_BUILD "${PROJECT_SOURCE_DIR}/build")
@@ -66,14 +57,16 @@ FUNCTION(ADD_PEBBLE_TEST NAME)
 ENDFUNCTION()
 
 ADD_PEBBLE_TEST_PLATFORM(test-logging test-logging.c basalt logging.c)
-ADD_PEBBLE_TEST(test-weather weather.c utils/clock.c settings.c units.c)
-ADD_PEBBLE_TEST(test-bluetooth bluetooth.c weather.c ui/title-bar-layer.c ui/ui-layer.c utils/clock.c settings.c units.c)
-ADD_PEBBLE_TEST(test-calendar ui/calendar-layer.c ui/ui-layer.c settings.c units.c)
+ADD_PEBBLE_TEST(test-settings settings.c units.c logging.c)
+ADD_PEBBLE_TEST(test-weather weather.c utils/clock.c settings.c units.c logging.c)
+ADD_PEBBLE_TEST(test-bluetooth bluetooth.c weather.c ui/title-bar-layer.c ui/ui-layer.c utils/clock.c settings.c units.c logging.c)
+ADD_PEBBLE_TEST(test-calendar ui/calendar-layer.c ui/ui-layer.c settings.c units.c logging.c)
 ADD_PEBBLE_TEST(test-layers ui/ui-layer.c ui/date-layer.c ui/time-layer.c ui/title-bar-layer.c
-                ui/weather-layer.c weather.c utils/clock.c settings.c units.c)
+                ui/weather-layer.c weather.c utils/clock.c settings.c units.c logging.c)
 ADD_PEBBLE_TEST(test-main-window ui/main-window.c ui/ui-layer.c ui/calendar-layer.c ui/date-layer.c ui/time-layer.c
-                ui/title-bar-layer.c ui/weather-layer.c weather.c utils/clock.c settings.c units.c)
+                ui/title-bar-layer.c ui/weather-layer.c weather.c utils/clock.c settings.c units.c logging.c)
 ADD_PEBBLE_TEST(test-messaging messaging.c logging.c utils/pebble-strings.c ui/ui-layer.c
-                ui/weather-layer.c weather.c utils/clock.c settings.c units.c)
-# int32_t is long on the watch, where messaging.c's cast to int is needed, but int on the host.
-SET_SOURCE_FILES_PROPERTIES("${PROJECT_SOURCE_DIR}/src/c/messaging.c" PROPERTIES COMPILE_OPTIONS -Wno-useless-cast)
+                ui/weather-layer.c ui/calendar-layer.c weather.c utils/clock.c settings.c units.c)
+# int32_t is long on the watch, where the casts to int of messaging.c and settings.c are needed, but int on the host.
+SET_SOURCE_FILES_PROPERTIES("${PROJECT_SOURCE_DIR}/src/c/messaging.c" "${PROJECT_SOURCE_DIR}/src/c/settings.c"
+                            PROPERTIES COMPILE_OPTIONS -Wno-useless-cast)

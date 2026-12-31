@@ -81,6 +81,7 @@ bool weather_set_field(Tuple const* tuple) {
 
 void weather_mark_updated(time_t now) {
   s_weather.updated_time = now;
+  s_weather.wind_unit = (long)g_settings.wind_unit;
   format_clock(s_updated_text, sizeof(s_updated_text), localtime(&now));
   s_weather.failed_count = 0;
 }

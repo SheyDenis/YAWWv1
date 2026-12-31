@@ -7,8 +7,14 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const vm = require("node:vm");
 
+/** The repository root. */
+const ROOT = path.join(__dirname, "../..");
 /** The directory of the phone code. */
-const SOURCES = path.join(__dirname, "../../src/pkjs");
+const SOURCES = path.join(ROOT, "src/pkjs");
+/** The phone code's dependency, as it ships: already bundled into one file. */
+const CLAY = path.join(ROOT, "node_modules/@rebble/clay/src/js/index.js");
+/** package.json's `messageKeys`, which the SDK makes the `message_keys` module from. */
+const MESSAGE_KEYS = require(path.join(ROOT, "package.json")).pebble.messageKeys;
 
 /**
  * A minimal CommonJS require() running the modules inside the sandbox, like the SDK's bundle does.
@@ -16,14 +22,14 @@ const SOURCES = path.join(__dirname, "../../src/pkjs");
  */
 function loader(context) {
   /** @type {Map<string, { exports: any }>} */
-  const cache = new Map();
+  const cache = new Map([["message_keys", { exports: MESSAGE_KEYS }]]);
   /** Loads a module once. @param {string} name e.g. "./http" */
   function load(name) {
     let module = cache.get(name);
     if (!module) {
       module = { exports: {} };
       cache.set(name, module);
-      const file = path.join(SOURCES, `${name}.js`);
+      const file = name === "@rebble/clay" ? CLAY : path.join(SOURCES, `${name}.js`);
       const wrapper = `(function (require, module, exports) {${fs.readFileSync(file, "utf8")}\n})`;
       vm.runInContext(wrapper, context, { filename: pathToFileURL(file).href })(load, module, module.exports);
     }
@@ -44,6 +50,9 @@ const COORDS = { latitude: 48.8584, longitude: 2.2945 };
  * @property {{ dictionary: Record<string, unknown>, success: (e: object) => void, failure: (e: object) => void }[]} sent
  * @property {XHR[]} requests
  * @property {{ success: (position: object) => void, error: (err: object) => void, options: object }[]} locationRequests
+ * @property {string[]} opened The URLs of openURL().
+ * @property {Map<string, string>} storage The localStorage.
+ * @property {Record<string, any>} context The sandbox's globals.
  */
 
 /** A mock XMLHttpRequest, which the test answers with respond() or the on* handlers. */
@@ -103,10 +112,25 @@ class XHR {
  * Runs a module of src/pkjs in a new sandbox.
  * @param {number} [tzOffset] Minutes, as returned by Date.getTimezoneOffset().
  * @param {string} [entry] The module to load.
+ * @param {string} [platform] Pebble.platform: "pypkjs" in the emulator.
  */
-function load(tzOffset = 0, entry = "index") {
+function load(tzOffset = 0, entry = "index", platform = undefined) {
   /** @type {Env} */
-  const env = { listeners: {}, logs: [], sent: [], requests: [], locationRequests: [], require: () => undefined };
+  const env = {
+    listeners: {},
+    logs: [],
+    sent: [],
+    requests: [],
+    locationRequests: [],
+    opened: [],
+    storage: new Map(),
+    context: {},
+    require: () => undefined
+  };
+  /** @type {Map<string, ((event: object) => void)[]>} */
+  const callbacks = new Map();
+  /** @param {unknown} message */
+  const log = (message) => env.logs.push(String(message));
 
   const context = vm.createContext({
     XMLHttpRequest: class extends XHR {
@@ -119,7 +143,11 @@ function load(tzOffset = 0, entry = "index") {
         return tzOffset;
       }
     },
-    console: { log: (/** @type {unknown} */ message) => env.logs.push(String(message)) },
+    console: { log: log, warn: log, error: log },
+    localStorage: {
+      getItem: (/** @type {string} */ key) => env.storage.get(key) || null,
+      setItem: (/** @type {string} */ key, /** @type {string} */ value) => env.storage.set(key, value)
+    },
     navigator: {
       geolocation: {
         // Objects made inside the sandbox are copied, so deepStrictEqual doesn't trip on their foreign prototype.
@@ -132,8 +160,19 @@ function load(tzOffset = 0, entry = "index") {
       }
     },
     Pebble: {
+      platform: platform,
+      getAccountToken: () => "",
+      getWatchToken: () => "",
+      openURL: (/** @type {string} */ url) => env.opened.push(url),
       addEventListener: (/** @type {string} */ name, /** @type {(event: object) => void} */ callback) => {
-        env.listeners[name] = callback;
+        // Both Clay and the phone code listen for "ready".
+        const all = [...(callbacks.get(name) || []), callback];
+        callbacks.set(name, all);
+        env.listeners[name] = (event) => {
+          for (const each of all) {
+            each(event);
+          }
+        };
       },
       /**
        * @param {Env["sent"][number]["dictionary"]} dictionary
@@ -143,6 +182,7 @@ function load(tzOffset = 0, entry = "index") {
       sendAppMessage: (dictionary, success, failure) => env.sent.push({ dictionary: { ...dictionary }, success, failure })
     }
   });
+  env.context = context;
   env.require = loader(context);
   env.require(`./${entry}`);
   return env;

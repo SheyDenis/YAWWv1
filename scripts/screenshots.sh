@@ -20,6 +20,8 @@ capture() {
 for platform in aplite basalt diorite emery flint; do
   scripts/pebble.sh install --emulator "$platform"
   scripts/pebble.sh emu-set-time --emulator "$platform" 10:10:00
+  # Without a key, the watchface shows that instead of the condition. The key is made up.
+  scripts/pebble.sh send-app-message --emulator "$platform" --string 11=mock-api-key
   capture "$platform" 200 positive
   capture "$platform" -200 negative
   scripts/pebble.sh kill

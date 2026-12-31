@@ -11,6 +11,7 @@
 #include "keys.h"
 #include "logging.h"
 #include "settings.h"
+#include "ui/calendar-layer.h"
 #include "ui/weather-layer.h"
 #include "utils/attributes.h"
 #include "utils/pebble-strings.h"
@@ -40,6 +41,15 @@ static void log_message(char const* label, DictionaryIterator iterator) {
   }
 }
 
+/// @brief Whether there is no API key, which is logged: no weather is requested then.
+static bool lacks_api_key(void) {
+  if (settings_has_api_key()) {
+    return false;
+  }
+  LOG_DEBUG("No API key: no weather request");
+  return true;
+}
+
 /// @brief Writes the settings the phone needs into a weather request.
 static void build_weather_request(DictionaryIterator* iterator) {
   dict_write_cstring(iterator, KEY_API_KEY, g_settings.api_key);
@@ -49,6 +59,9 @@ static void build_weather_request(DictionaryIterator* iterator) {
 }
 
 void messaging_request_weather(void) {
+  if (lacks_api_key()) {
+    return;
+  }
   DictionaryIterator* iter;
   AppMessageResult const result = app_message_outbox_begin(&iter);
   if (result != APP_MSG_OK) {
@@ -63,6 +76,9 @@ void messaging_request_weather(void) {
 }
 
 void messaging_weather_failed(void) {
+  if (lacks_api_key()) {
+    return;
+  }
   bool const could_retry = weather_can_retry();
   weather_add_failure();
   if (could_retry && !weather_can_retry() && g_settings.vibrate_on_error) {
@@ -74,7 +90,17 @@ void messaging_weather_failed(void) {
   }
 }
 
-/// @brief Stores and shows the weather sent by the phone, or retries on KEY_TIMEOUT.
+/// @brief Saves and shows new settings, and requests the weather with them.
+static void apply_settings(void) {
+  settings_save();
+  calendar_layer_update(time(NULL));
+  // Before the weather is marked as pending, which would delay the highlighting of old weather.
+  weather_layer_update();
+  weather_mark_pending();
+  messaging_request_weather();
+}
+
+/// @brief Applies the settings or shows the weather sent by the phone, or retries on KEY_TIMEOUT.
 static void inbox_received_callback(DictionaryIterator* iterator, void* context) {
   MAYBE_UNUSED(context);
   LOG_INFO("Received callback.");
@@ -90,11 +116,19 @@ static void inbox_received_callback(DictionaryIterator* iterator, void* context)
     return;
   }
   // For all items
+  bool has_settings = false;
   while (tuple != NULL) {
-    if (!weather_set_field(tuple)) {
+    if (settings_set_field(tuple)) {
+      has_settings = true;
+    } else if (!weather_set_field(tuple)) {
       LOG_ERROR("Key [%d][type=%s] not recognized!", (int)tuple->key, tuple_type_to_string(tuple->type));
     }
     tuple = dict_read_next(iterator);
+  }
+  // Settings come in a message of their own, without weather.
+  if (has_settings) {
+    apply_settings();
+    return;
   }
   weather_mark_updated(time(NULL));
   weather_layer_update();

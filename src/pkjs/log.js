@@ -19,7 +19,7 @@ const LEVEL = {
 /** A level's name. @typedef {keyof typeof LEVEL} LevelName */
 
 /** The level until the watch sends its own. @type {LevelName} */
-const DEFAULT_LEVEL = "DEBUG";
+const DEFAULT_LEVEL = "INFO";
 
 /** The current level. */
 let current = LEVEL[DEFAULT_LEVEL];

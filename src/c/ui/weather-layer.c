@@ -115,7 +115,6 @@ static void update_sun_times(long sunrise, long sunset) {
 static void update_temperatures(long temperature, long high, long low) {
   static char temperature_buffer[TEMPERATURE_SIZE];
   static char high_low_buffer[HIGH_LOW_SIZE];
-  // shortcut: cached weather keeps the units it was fetched in until the next update. Store them once they can change at run time.
   char const* unit = temperature_unit_to_display(g_settings.temperature_unit);
   snprintf(temperature_buffer, sizeof(temperature_buffer), "%ld%s", temperature, unit);
   text_layer_set_text(s_temperature_layer, temperature_buffer);
@@ -124,9 +123,9 @@ static void update_temperatures(long temperature, long high, long low) {
 }
 
 /// @brief Shows the wind speed, humidity and cloudiness.
-static void update_wind(long wind, long humidity, long clouds) {
+static void update_wind(long wind, enum WindUnit wind_unit, long humidity, long clouds) {
   static char buffer[WIND_SIZE];
-  char const* unit = wind_unit_to_display(g_settings.wind_unit);
+  char const* unit = wind_unit_to_display(wind_unit);
   snprintf(buffer, sizeof(buffer), "%ld%s\nh:%ld%%\nc:%ld%%", wind, unit, humidity, clouds);
   text_layer_set_text(s_wind_layer, buffer);
 }
@@ -148,8 +147,10 @@ void weather_layer_update(void) {
   struct WeatherData const* weather = weather_data();
   update_sun_times(weather->sunrise, weather->sunset);
   update_temperatures(weather->temperature, weather->max, weather->min);
-  update_wind(weather->wind, weather->humidity, weather->clouds);
-  update_condition(weather_condition());
+  // The wind keeps the unit it was received in. Until then, the set one is shown.
+  enum WindUnit const wind_unit = weather->updated_time == 0 ? g_settings.wind_unit : (enum WindUnit)weather->wind_unit;
+  update_wind(weather->wind, wind_unit, weather->humidity, weather->clouds);
+  update_condition(settings_has_api_key() ? weather_condition() : "No API key");
   // Not copied: it is weather.c's buffer.
   text_layer_set_text(s_updated_layer, weather_updated_text());
   // Stays highlighted until the weather is received, even once the retries are allowed again.

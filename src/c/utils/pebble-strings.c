@@ -8,6 +8,8 @@
 
 #include "utils/pebble-strings.h"
 
+#include "logging.h"
+
 char const* app_message_result_to_string(AppMessageResult app_message_result) {
   switch (app_message_result) {
     case APP_MSG_OK:
@@ -41,7 +43,8 @@ char const* app_message_result_to_string(AppMessageResult app_message_result) {
     case APP_MSG_INVALID_STATE:
       return "APP_MSG_INVALID_STATE";
   }
-  __builtin_unreachable();
+  LOG_ERROR("Unknown AppMessage result: %d", (int)app_message_result);
+  return "UNKNOWN";
 }
 
 char const* tuple_type_to_string(TupleType type) {
@@ -55,5 +58,6 @@ char const* tuple_type_to_string(TupleType type) {
     case TUPLE_INT:
       return "TUPLE_INT";
   }
-  __builtin_unreachable();
+  LOG_ERROR("Unknown tuple type: %d", (int)type);
+  return "UNKNOWN";
 }

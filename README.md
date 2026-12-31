@@ -14,8 +14,7 @@ This repo will be refactored again once a Pebble SDK with CMake support is relea
 
 ## Known issues
 
-- No weather: `src/c/constants.h` has a placeholder OpenWeatherMap key (`YOURKEYHERE`), also in the released builds, so the phone logs
-  `HTTP status 401`. To get weather, replace it locally before building, and don't commit the key.
+- No weather: the watchface needs your own OpenWeatherMap API key, set in its settings. Until then it shows `No API key.`
 - The aplite screenshot can show the wrong date.
 
 ## LLM skills
@@ -52,6 +51,7 @@ In `src/c/`, where headers are included by their path from `src/c/`:
   (`ui-layer.h`) plus its own update functions. Positions are written for 144x168 and scaled to the display with
   `SCALE_X()` and `SCALE_Y()`.
 - `weather.c`: the data of the last received weather, its persistence and its failed updates.
+- `settings.c`: the settings, their validation and persistence.
 - `messaging.c`: the messages with the phone. Their keys, and those of the persistent storage, are in `keys.h`.
 - `bluetooth.c`: the connection state and its vibrations.
 - `utils/`: helpers, e.g. `clock.c` for the clock texts and `pebble-strings.c` for the names of the SDK's enums in the logs.
@@ -59,12 +59,13 @@ In `src/c/`, where headers are included by their path from `src/c/`:
 ### Logging
 
 `src/c/logging.h` has `LOG_ERROR()`, `LOG_WARNING()`, `LOG_INFO()`, `LOG_DEBUG()` and `LOG_DEBUG_VERBOSE()`, filtered by
-the level of `g_logger`, which starts at `DEFAULT_LOG_LEVEL` (debug, in `src/c/constants.h`) and is changed with
+the level of `g_logger`, which starts at `DEFAULT_LOG_LEVEL` (info, in `src/c/constants.h`) and is changed with
 `g_logger.set_log_level()`. Use the
-macros instead of `APP_LOG()`. Read the output with `scripts/pebble.sh logs`.
+macros instead of `APP_LOG()`. Read the output with `scripts/pebble.sh logs`. The level is a setting: choose debug there to
+see the debug messages. What is logged before the stored settings are loaded uses the default level.
 
 The phone code logs with `src/pkjs/log.js`: `log.error()`, `log.warn()`, `log.info()`, `log.debug()` and `log.verbose()`,
-with the same level names as the watch. It starts at debug and follows the watch's level from its first request. Use it instead of
+with the same level names as the watch. It starts at info and follows the watch's level from its first request. Use it instead of
 `console.log()`, and never pass it API keys, request URLs, response bodies or the location.
 
 ### Units
@@ -76,13 +77,21 @@ watchface (`*_to_display()`). The defaults, Celsius and meters per second, are i
 
 `src/c/settings.h` holds the settings in the `g_settings` singleton: the OpenWeatherMap API key, the units, the calendar's
 first day, the vibrations, the backlight at startup, the highlighting of old weather, the retries and the weather update
-interval. Their defaults are in `src/c/constants.h`, and they are not saved on
-the watch. `dump_settings_to_string()` formats them for the logs, with the key masked; the watchface logs it at startup at
-debug level. The calendar starts on Sunday, or on Monday with `DEFAULT_FIRST_DAY_OF_WEEK`.
+interval, and the log level. Their defaults are in `src/c/constants.h`. `dump_settings_to_string()` formats them for the logs, with the key
+masked; the watchface logs it at startup at debug level.
+
+They are changed in the settings of the watchface in the Pebble app. The page is built with
+[Clay](https://github.com/pebble-dev/clay) from `src/pkjs/settings-config.js`, whose own buttons (show the key, cancel, reset to
+the defaults) are in `settings-page.js`. Nothing changes until Save: the phone then sends the settings to the watch, which
+stores them and requests the weather again. The page is local, nothing of it is hosted. To open it for a running emulator:
+
+```bash
+scripts/pebble.sh emu-app-config --emulator basalt
+```
 
 With each weather request the watch sends the phone the API key, the units and its log level. The phone converts the
-weather to those units, and both sides log their messages at debug level, with the key masked. The key is the
-`DEFAULT_OPEN_WEATHER_MAP_API_KEY` of `src/c/constants.h`.
+weather to those units, and both sides log their messages at debug level, with the key masked. Without a key, nothing is
+requested.
 
 ### Unused variables
 

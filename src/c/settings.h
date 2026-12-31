@@ -9,9 +9,17 @@
 #ifndef YAWW_SETTINGS_H_
 #define YAWW_SETTINGS_H_
 
+#include "logging.h"
 #include "units.h"
 
+#include <pebble.h>
+
 #include <stdbool.h>
+
+/// @brief Sizes of the settings.
+enum {
+  API_KEY_SIZE = 64,  ///< @brief The longest API key and its NUL.
+};
 
 /// @brief The day the calendar starts on.
 enum FirstDayOfWeek {
@@ -19,10 +27,14 @@ enum FirstDayOfWeek {
   FIRST_DAY_OF_WEEK_MONDAY,  ///< @brief Monday.
 };
 
-/// @brief The watchface's settings.
+/**
+ * @brief The watchface's settings.
+ *
+ * Persisted as is under KEY_SETTINGS: only append fields, so that already stored settings still load.
+ */
 typedef struct Settings {
-  /// @brief The OpenWeatherMap API key. Mask it with mask_api_key() before logging it.
-  char const* api_key;
+  /// @brief The OpenWeatherMap API key, empty if there is none. Mask it with mask_api_key() before logging it.
+  char api_key[API_KEY_SIZE];
   /// @brief The unit temperatures are shown in.
   enum TemperatureUnit temperature_unit;
   /// @brief The unit wind speeds are shown in.
@@ -45,12 +57,29 @@ typedef struct Settings {
   int vibrate_chime_interval;
   /// @brief How often to update the weather, in minutes.
   int weather_update_interval;
+  /// @brief The logger's level, on the watch and the phone.
+  enum LogLevel log_level;
 } Settings;
 
 /// @brief The global settings, each field starting at its DEFAULT_* of constants.h.
 extern Settings g_settings;
 
-/// @brief The day's name, e.g. "SUNDAY", for logging. A value outside the enum gives "SUNDAY", the default.
+/// @brief Whether there is an API key, without which no weather is requested.
+bool settings_has_api_key(void);
+
+/**
+ * @brief Stores a setting sent by the phone. Returns false if its key is not a setting's one. A value of the wrong type or
+ * out of range is logged and ignored.
+ */
+bool settings_set_field(Tuple const* tuple);
+
+/// @brief Restores the persisted settings, if there are any. Values out of range get their defaults.
+void settings_load(void);
+
+/// @brief Persists the settings.
+void settings_save(void);
+
+/// @brief The day's name, e.g. "SUNDAY", for logging. A value outside the enum is logged and gives "SUNDAY", the default.
 char const* first_day_of_week_to_string(enum FirstDayOfWeek day);
 
 /**
